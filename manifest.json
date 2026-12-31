@@ -1,0 +1,17 @@
+{
+  "name": "AmalKu PKS - Mutaba'ah Amalan Yaumi",
+  "short_name": "AmalKu",
+  "description": "Catatan amalan yaumi kader PKS Tanah Datar",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#C2410C",
+  "theme_color": "#C2410C",
+  "lang": "id",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
