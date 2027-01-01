@@ -1,6 +1,6 @@
 /* Service worker AmalKu PKS: cangkang aplikasi (HTML/CSS/JS/ikon) cache-dulu + segarkan di latar.
  * Panggilan ke Google Apps Script TIDAK PERNAH di-cache. Naikkan VERSI tiap rilis (dibuat otomatis oleh bangun_web.py). */
-var VERSI = 'amalku-202701010151';
+var VERSI = 'amalku-202701010224';
 var CANGKANG = ['./', './index.html', './css/style.css', './js/config.js', './js/app.js', './js/pwa.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSI).then(function (c) { return Promise.all(CANGKANG.map(function (u) { return c.add(u).catch(function () { }); })); }).then(function () { return self.skipWaiting(); }));

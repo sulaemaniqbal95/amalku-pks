@@ -391,3 +391,24 @@ body.nosc{overflow:hidden}
 .wtap{position:absolute;top:60px;bottom:0;z-index:1}.wtap.l{left:0;width:35%}.wtap.r{right:0;width:65%}
 /* hormati kurangi-gerakan */
 @media(prefers-reduced-motion:reduce){.mk .mkb,.mk .mks,.xpb i::after,.wrb::after{animation:none}.anim .lcl{stroke-dashoffset:0;animation:none}.anim .lcd,.hc{animation:none;opacity:1}.wc{animation:none}.wpb .ac i{animation:none;width:100%}}
+
+/* Grafik animasi gaya Recharts */
+.rc{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.rc:not(.rd) .rcv{opacity:0}
+.rc .rcl{filter:drop-shadow(0 3px 5px rgba(249,115,22,.35))}
+.rc .rcm{transition:stroke .2s;filter:drop-shadow(0 0 6px rgba(249,115,22,.7))}
+.rc .rcm.hi{stroke:var(--em)}
+.rc.pl .rcm{animation:rcpulse .5s ease-in-out infinite alternate}
+@keyframes rcpulse{to{r:8.5}}
+.rct{position:absolute;transform:translate(-50%,-145%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 9px;box-shadow:0 6px 18px rgba(0,0,0,.16);pointer-events:none;opacity:0;display:flex;flex-direction:column;align-items:center;line-height:1.15;white-space:nowrap;transition:opacity .15s}
+.rct.bw{transform:translate(-50%,40%)}.rct b{font-size:14px;color:var(--or)}.rct span{font-size:10px;color:var(--mut)}
+.rch{text-align:center;font-size:10.5px;color:var(--mut);margin-top:2px;opacity:.85}
+@media(prefers-reduced-motion:reduce){.rc.pl .rcm{animation:none}}
+
+/* Logo baru (img) */
+.lgm{display:block;object-fit:contain!important;width:auto!important;height:auto!important;max-width:70%;max-height:70%}
+.top .logo .lgm{height:30px!important;max-height:none;max-width:none}
+.mini .mlogo .lgm{height:17px!important}
+.login .big .lgm{height:46px!important}
+.sp-logo .lgm{height:58px!important;max-width:none;max-height:none}
+#s_logo_prev .lgm{height:38px!important;max-height:none;max-width:none}
