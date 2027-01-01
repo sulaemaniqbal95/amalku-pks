@@ -564,12 +564,8 @@ function tampilPesan(tc, tgl) {
     kutipanHtml() + '<button class="btn pri blk" style="margin-top:16px" id="psnOk" onclick="closeModal()">' + (p.ok ? 'Aamiin, Alhamdulillah' : 'Aamiin, Insya Allah') + '</button></div>');
   if (p.ok) konfeti(120);
 }
-function terisi(d, tgl) { // [jumlah terisi, total amalan yang berlaku]
-  var n = 0, tot = 0, it = [['shalat_berjamaah', popc(d.shalat_mask) > 0], ['subuh_masjid', !!d.subuh_masjid], ['tilawah', nz(d.tilawah) > 0], ['matsurat', !!(d.matsurat_pagi || d.matsurat_petang)], ['puasa_sunnah', !!d.puasa_sunnah], ['ziyadah', nz(d.ziyadah) > 0],
-    ['qiyamul_lail', !!d.qiyamul_lail], ['shalat_dhuha', !!d.shalat_dhuha], ['olahraga', nz(d.olahraga) > 0], ['materi_kkap', !!String(d.materi_kkap || '').trim()]];
-  it.forEach(function (x) { if (keringanan(d, x[0])) return; tot++; if (x[1]) n++; });
-  if (liqoDay(tgl) && !keringanan(d, 'hadir_liqo')) { tot++; if (d.hadir_liqo) n++; }
-  return [n, tot];
+function terisi(d, tgl) { // [target tercapai, total target yang berlaku]; hanya amalan yang menjadi target, udzur tidak dihitung
+  var tc = targetKlien(d, tgl); return [tc.n, tc.total];
 }
 function ringkasItem(k, d) { // teks status ringkas untuk Beranda
   if (keringanan(d, k)) return ['Keringanan', 'bl'];
@@ -687,7 +683,7 @@ function paintBerandaAdmin(d) {
 }
 function paintBeranda() {
   var h = S.home, u = S.user, t = h.tanggal, d = dariLog(h.hari_ini), ti = terisi(d, t), r = h.ringkas;
-  var sisa = ti[1] - ti[0], persenIsi = ti[1] ? ti[0] / ti[1] * 100 : 0, tc = targetKlien(d, t);
+  var sisa = ti[1] - ti[0], persenIsi = ti[1] ? (ti[1] ? ti[0] / ti[1] * 100 : 0) : 0, tc = targetKlien(d, t);
   var kem = h.kemarin, batas = (S.cfg.batas_koreksi || 0) >= 1;
   var hj = hijri(t), items = ['shalat_berjamaah', 'subuh_masjid', 'tilawah', 'matsurat', 'qiyamul_lail'];
   var html = '<div class="stack">' + menuKader() + '<div id="smw">' + (S.sm ? smHtml() + peringkatHtml(S.sm.liqo) : '') + '</div>' + bannerAntrean() + bannerIngat() + bannerProfil();
@@ -746,7 +742,7 @@ function paintIsi() {
   html += catatanTersimpan(D);
   html += '<div class="seg"><button class="' + (D.tgl === t ? 'on' : '') + '" onclick="gantiHari(\'ini\')"><span style="color:var(--em)">●</span> Hari Ini<small>' + hari3(t) + ', ' + tglPendek(t) + '</small></button>' +
     ((cfg.batas_koreksi || 0) >= 1 ? '<button class="' + (D.tgl === kem ? 'on' : '') + '" onclick="gantiHari(\'kemarin\')">Kemarin (H-1)<small>' + hari3(kem) + ', ' + tglPendek(kem) + ' · Batas Koreksi</small></button>' : '') + '</div>';
-  html += '<div class="card"><div class="row sp"><span class="b"><span style="color:var(--em)">' + ic('check') + '</span> Kelengkapan Mutaba\'ah</span><span><b id="kl-n" style="font-size:18px">' + ti[0] + '</b><span class="mut"> / ' + ti[1] + ' Amalan</span> <span class="badge em" id="kl-p">' + pct(ti[0] / ti[1] * 100) + '%</span></span></div><div style="margin-top:10px" id="kl-b">' + bar(ti[0] / ti[1] * 100) + '</div></div>';
+  html += '<div class="card"><div class="row sp"><span class="b"><span style="color:var(--em)">' + ic('check') + '</span> Kelengkapan Mutaba\'ah</span><span><b id="kl-n" style="font-size:18px">' + ti[0] + '</b><span class="mut"> / ' + ti[1] + ' Amalan</span> <span class="badge em" id="kl-p">' + pct((ti[1] ? ti[0] / ti[1] * 100 : 0)) + '%</span></span></div><div style="margin-top:10px" id="kl-b">' + bar((ti[1] ? ti[0] / ti[1] * 100 : 0)) + '</div></div>';
   html += udzurCard(d);
   AMALAN.forEach(function (a) {
     if (a.ty === 'liqo' && !liqo && !(S.user.hari_liqo)) return;
@@ -804,7 +800,7 @@ function simpanDraft() { var D = S.draft; lsSet(draftKey(D.tgl), JSON.stringify(
 function refreshIsi(k) {
   var D = S.draft, a = AMALAN.filter(function (x) { return x.k === k || (k === 'matsurat_pagi' || k === 'matsurat_petang') && x.k === 'matsurat' || (k === 'shalat_mask') && x.k === 'shalat_berjamaah'; })[0];
   if (a && a.ty !== 'text') { var el = $('#am-' + a.k); if (el) { el.innerHTML = cardAmalan(a, D.d, D.tgl); var c = el.firstChild; if (c) { c.classList.add('bump'); } } }
-  var ti = terisi(D.d, D.tgl); $('#kl-n').textContent = ti[0]; $('#kl-p').textContent = pct(ti[0] / ti[1] * 100) + '%'; $('#kl-b').innerHTML = bar(ti[0] / ti[1] * 100); $('#est').textContent = targetTeks(targetKlien(D.d, D.tgl));
+  var ti = terisi(D.d, D.tgl); $('#kl-n').textContent = ti[0]; $('#kl-p').textContent = pct((ti[1] ? ti[0] / ti[1] * 100 : 0)) + '%'; $('#kl-b').innerHTML = bar((ti[1] ? ti[0] / ti[1] * 100 : 0)); $('#est').textContent = targetTeks(targetKlien(D.d, D.tgl));
   simpanDraft();
 }
 function udzurCard(d) {
@@ -835,7 +831,7 @@ function setZAyat(f, el) {
   d[f] = v; var h = zHitung(d); d.ziyadah = h.n;
   var inf = $('#zs-info'); if (inf) inf.innerHTML = h.err ? '<span style="color:var(--rose);font-weight:700">' + esc(h.err) + '</span>' : (h.n > 0 ? '<b>' + esc(ziTeks(d)) + '</b>' : 'Pilih surat, lalu isi nomor ayat yang baru dihafal.');
   var c = el.closest('.am-card'); if (c) c.classList.toggle('done', h.n > 0);
-  var ti = terisi(d, S.draft.tgl); $('#kl-n').textContent = ti[0]; $('#kl-p').textContent = pct(ti[0] / ti[1] * 100) + '%'; $('#kl-b').innerHTML = bar(ti[0] / ti[1] * 100); $('#est').textContent = targetTeks(targetKlien(d, S.draft.tgl)); simpanDraft();
+  var ti = terisi(d, S.draft.tgl); $('#kl-n').textContent = ti[0]; $('#kl-p').textContent = pct((ti[1] ? ti[0] / ti[1] * 100 : 0)) + '%'; $('#kl-b').innerHTML = bar((ti[1] ? ti[0] / ti[1] * 100 : 0)); $('#est').textContent = targetTeks(targetKlien(d, S.draft.tgl)); simpanDraft();
 }
 function setNum(k, el) {
   var a0 = AMALAN.filter(function (x) { return x.k === k; })[0], raw = String(el.value).replace(/[^0-9.,]/g, '').replace(',', '.'), pt = raw.indexOf('.');
@@ -844,11 +840,11 @@ function setNum(k, el) {
   var a = AMALAN.filter(function (x) { return x.k === k; })[0], v = parseFloat(raw); if (isNaN(v)) v = 0; v = Math.min(a.max || 999, v);
   var shown = raw.replace('.', ','); if (v === (a.max || 999) && parseFloat(raw) > v) shown = String(v); if (el.value !== shown) el.value = shown;
   S.draft.d[k] = v; var c = el.closest('.am-card'); if (c) c.classList.toggle('done', v > 0);
-  var ti = terisi(S.draft.d, S.draft.tgl); $('#kl-n').textContent = ti[0]; $('#kl-p').textContent = pct(ti[0] / ti[1] * 100) + '%'; $('#kl-b').innerHTML = bar(ti[0] / ti[1] * 100); $('#est').textContent = targetTeks(targetKlien(S.draft.d, S.draft.tgl)); simpanDraft();
+  var ti = terisi(S.draft.d, S.draft.tgl); $('#kl-n').textContent = ti[0]; $('#kl-p').textContent = pct((ti[1] ? ti[0] / ti[1] * 100 : 0)) + '%'; $('#kl-b').innerHTML = bar((ti[1] ? ti[0] / ti[1] * 100 : 0)); $('#est').textContent = targetTeks(targetKlien(S.draft.d, S.draft.tgl)); simpanDraft();
 }
 function stepK(k, n) { var d = S.draft.d, v = Math.max(0, nz(d[k]) + n); d[k] = Math.round(v * 10) / 10; refreshIsi(k); }
 function toggleSalat(i) { var d = S.draft.d; d.shalat_mask ^= (1 << i); d.shalat_berjamaah = popc(d.shalat_mask); refreshIsi('shalat_mask'); }
-function setText(v) { S.draft.d.materi_kkap = v; $('#kkapn').textContent = v.length; var ti = terisi(S.draft.d, S.draft.tgl); $('#kl-n').textContent = ti[0]; $('#kl-p').textContent = pct(ti[0] / ti[1] * 100) + '%'; $('#kl-b').innerHTML = bar(ti[0] / ti[1] * 100); simpanDraft(); }
+function setText(v) { S.draft.d.materi_kkap = v; $('#kkapn').textContent = v.length; var ti = terisi(S.draft.d, S.draft.tgl); $('#kl-n').textContent = ti[0]; $('#kl-p').textContent = pct((ti[1] ? ti[0] / ti[1] * 100 : 0)) + '%'; $('#kl-b').innerHTML = bar((ti[1] ? ti[0] / ti[1] * 100 : 0)); simpanDraft(); }
 
 /* Simpan optimistis: UI langsung diperbarui, server menyusul; bila gagal masuk antrean */
 function simpanIsi() {
@@ -1978,18 +1974,9 @@ function sheetLencana() {
 
 /* Kalender amal (Riwayat) */
 function rwxHtml(s) {
-  var mulai = s.kal.mulai, pad = (pD(mulai).getUTCDay() + 6) % 7, cells = '', i, v, lv;
-  for (i = 0; i < pad; i++) cells += '<i class="hc pad"></i>';
-  for (i = 0; i < s.kal.v.length; i++) {
-    v = s.kal.v[i]; lv = v === null ? 0 : (v >= 100 ? 4 : (v >= 75 ? 3 : (v >= 40 ? 2 : 1)));
-    cells += '<button class="hc h' + lv + '" style="animation-delay:' + Math.min(900, i * 9) + 'ms" onclick="hmTip(' + i + ')" aria-label="' + tglPendek(addD(mulai, i)) + '"></button>';
-  }
-  var lv2 = lvHitung(s.xp);
-  return '<div class="card hm spot"><div class="row sp"><b>Kalender Amal</b><span class="sm mut">12 pekan terakhir</span></div><div class="hmg">' + cells + '</div><div class="hml"><span>Kosong</span><i class="hc h1"></i><i class="hc h2"></i><i class="hc h3"></i><i class="hc h4"></i><span>Target penuh</span></div>' +
-    '<div class="hmt"><div><b class="cu" data-to="' + s.streak + '">0</b><small>streak</small></div><div><b class="cu" data-to="' + s.terbaik + '">0</b><small>streak terbaik</small></div><div><b>Lv ' + lv2.lv + '</b><small>' + esc(lv2.nama) + '</small></div></div></div>' +
-    '<button class="wrb" onclick="wrapped()"><span class="wri">' + ic('trend', '') + '</span><span class="grow"><b>Rekap Bulan Ini</b><br><span class="sm">Lihat perjalanan amalmu seperti cerita</span></span>' + ic('chev', '') + '</button>';
+  return '<button class="wrb" onclick="wrapped()"><span class="wri">' + ic('trend', '') + '</span><span class="grow"><b>Rekap Bulan Ini</b><br><span class="sm">Lihat perjalanan amalmu seperti cerita</span></span>' + ic('chev', '') + '</button>';
 }
-function hmTip(i) { var s = S.sm; if (!s) return; var v = s.kal.v[i]; toast(tglPendek(addD(s.kal.mulai, i)) + ': ' + (v === null ? 'belum diisi' : v + '% target tercapai'), ''); }
+function hmTip(i) {  /* (kalender dihapus; fungsi dibiarkan agar aman) */ var s = S.sm; if (!s) return; var v = s.kal.v[i]; toast(tglPendek(addD(s.kal.mulai, i)) + ': ' + (v === null ? 'belum diisi' : v + '% target tercapai'), ''); }
 
 /* Hitung naik */
 function cuRun(root) {

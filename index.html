@@ -7,8 +7,8 @@
   <title>AmalKu PKS</title>
   <meta name="description" content="Mutaba'ah Amalan Yaumi PKS Tanah Datar">
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="./icons/favicon-64.png">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="./icons/amalku-fav.png">
+  <link rel="apple-touch-icon" href="./icons/amalku-apple.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,7 +21,7 @@
     // Terapkan tema tersimpan sebelum render agar tidak berkedip
     try { var t = localStorage.getItem('mut_theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
   </script>
-  <link rel="stylesheet" href="./css/style.css?v=202701010224">
+  <link rel="stylesheet" href="./css/style.css?v=202701011004">
 </head>
 <body>
   <!-- Akar aplikasi: seluruh halaman dirender oleh JavaScript (SPA, satu URL) -->
@@ -44,8 +44,8 @@
       var t = setInterval(function () { var e = document.getElementById('spm'); if (!e) { clearInterval(t); return; } i = (i + 1) % m.length; e.style.opacity = 0; setTimeout(function () { e.textContent = m[i]; e.style.opacity = 1; }, 180); }, 2200);
     })();
   </script>
-  <script src="./js/config.js?v=202701010224"></script>
-  <script src="./js/app.js?v=202701010224"></script>
-  <script src="./js/pwa.js?v=202701010224"></script>
+  <script src="./js/config.js?v=202701011004"></script>
+  <script src="./js/app.js?v=202701011004"></script>
+  <script src="./js/pwa.js?v=202701011004"></script>
 </body>
 </html>
