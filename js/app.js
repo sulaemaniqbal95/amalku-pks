@@ -661,6 +661,22 @@ function skyPasang(force) {
   var v = skyHitung(t), k; for (k in v) el.style.setProperty(k, v[k]);
 }
 function toggleHero(e) { if (e && e.target.closest && e.target.closest('.tgc,.tgl')) return; var c = $('#hcard'); if (c) c.classList.toggle('open'); }
+var KUTIPAN_HARI = [["Sesungguhnya bersama kesulitan ada kemudahan.", "QS. Al-Insyirah: 6"], ["Amalan yang paling dicintai Allah adalah yang terus-menerus walaupun sedikit.", "HR. Bukhari & Muslim"], ["Maka ingatlah kepada-Ku, niscaya Aku ingat kepadamu.", "QS. Al-Baqarah: 152"], ["Sebaik-baik kalian adalah yang mempelajari Al-Qur'an dan mengajarkannya.", "HR. Bukhari"], ["Allah tidak membebani seseorang melainkan sesuai kesanggupannya.", "QS. Al-Baqarah: 286"], ["Barangsiapa bertakwa kepada Allah, Dia akan membuatkan baginya jalan keluar.", "QS. At-Talaq: 2"], ["Sesungguhnya Allah bersama orang-orang yang sabar.", "QS. Al-Baqarah: 153"], ["Shalat berjamaah lebih utama 27 derajat daripada shalat sendirian.", "HR. Bukhari & Muslim"], ["Barangsiapa menunjukkan kepada kebaikan, ia mendapat pahala seperti pelakunya.", "HR. Muslim"], ["Bersegeralah menuju ampunan dari Tuhanmu dan surga yang luasnya seluas langit dan bumi.", "QS. Ali Imran: 133"], ["Sesungguhnya setiap amal tergantung pada niatnya.", "HR. Bukhari & Muslim"], ["Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lainnya.", "HR. Ahmad & Thabrani"], ["Bertolong-menolonglah kamu dalam kebajikan dan takwa.", "QS. Al-Maidah: 2"], ["Sesungguhnya Allah tidak mengubah keadaan suatu kaum sampai mereka mengubah keadaan diri mereka sendiri.", "QS. Ar-Ra'd: 11"], ["Senyummu di hadapan saudaramu adalah sedekah.", "HR. Tirmidzi"], ["Bacalah Al-Qur'an, karena ia akan datang pada hari kiamat sebagai pemberi syafaat bagi pembacanya.", "HR. Muslim"], ["Mukmin yang kuat lebih baik dan lebih dicintai Allah daripada mukmin yang lemah.", "HR. Muslim"], ["Mohonlah pertolongan dengan sabar dan shalat.", "QS. Al-Baqarah: 45"], ["Barangsiapa menempuh jalan untuk mencari ilmu, Allah mudahkan baginya jalan menuju surga.", "HR. Muslim"], ["Sesungguhnya shalat itu mencegah dari perbuatan keji dan mungkar.", "QS. Al-Ankabut: 45"], ["Dua nikmat yang sering dilalaikan manusia: kesehatan dan waktu luang.", "HR. Bukhari"], ["Ingatlah, hanya dengan mengingat Allah hati menjadi tenteram.", "QS. Ar-Ra'd: 28"], ["Agama itu adalah nasihat.", "HR. Muslim"], ["Tidak sempurna iman seseorang hingga ia mencintai untuk saudaranya apa yang ia cintai untuk dirinya sendiri.", "HR. Bukhari & Muslim"], ["Iringilah keburukan dengan kebaikan, niscaya kebaikan itu menghapusnya.", "HR. Tirmidzi"], ["Katakanlah kepada manusia perkataan yang baik.", "QS. Al-Baqarah: 83"], ["Sesungguhnya Allah menyukai orang-orang yang bertobat dan menyukai orang-orang yang menyucikan diri.", "QS. Al-Baqarah: 222"], ["Tidak ada yang lebih berat dalam timbangan seorang mukmin pada hari kiamat daripada akhlak yang baik.", "HR. Tirmidzi"], ["Aku dekat. Aku mengabulkan permohonan orang yang berdoa apabila ia berdoa kepada-Ku.", "QS. Al-Baqarah: 186"], ["Janganlah kamu berputus asa dari rahmat Allah.", "QS. Az-Zumar: 53"]];
+function qurIkon() { return '<svg viewBox="0 0 64 78" aria-hidden="true"><defs><linearGradient id="qbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E11D48"/><stop offset="1" stop-color="#9F1239"/></linearGradient><linearGradient id="qgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs><rect x="2" y="2" width="58" height="72" rx="7" fill="#7F1030"/><rect x="0" y="0" width="56" height="70" rx="7" fill="url(#qbg)"/><rect x="0" y="0" width="9" height="70" rx="5" fill="#9F1239" opacity=".75"/><rect x="8" y="64" width="44" height="6" rx="3" fill="#FFF7E6"/><g transform="translate(31 33)"><circle r="19" fill="url(#qgd)"/><circle r="15" fill="#E11D48"/><circle r="12.5" fill="none" stroke="#FDE68A" stroke-width="1.2"/><path d="M0-19l3.2 5.4 6-2.4-.9 6.4 6.1 1.6-4.3 4.5 4.3 4.5-6.1 1.6.9 6.4-6-2.4L0 19l-3.2-5.4-6 2.4.9-6.4-6.1-1.6 4.3-4.5-4.3-4.5 6.1-1.6-.9-6.4 6 2.4z" fill="none" stroke="#FDE68A" stroke-width=".9" opacity=".9"/><text y="4" font-size="11" text-anchor="middle" fill="#FFF7E6" font-family="Amiri,\'Noto Naskh Arabic\',\'Traditional Arabic\',serif">\u0627\u0644\u0642\u0631\u0622\u0646</text></g><path d="M44 66v11l5-3.5 5 3.5V66z" fill="#FB7185"/></svg>'; }
+function heroTilawah() {
+  var s = S.sm; if (!s || !s.tl7 || !S.user || S.user.peran === 'Admin') return '';
+  var v = s.tl7.v, mx = Math.max(s.tl7.target || 1, 1), i, dow = (pD(s.tanggal).getUTCDay()), hr = ['A', 'S', 'S', 'R', 'K', 'J', 'S'], bars = '';
+  for (i = 0; i < 7; i++) if (v[i] !== null && v[i] > mx) mx = v[i];
+  for (i = 0; i < 7; i++) {
+    var x = v[i], h = x === null ? 14 : (x > 0 ? Math.max(12, Math.round(x / mx * 46)) : 14), n = x === null ? 'fu' : (x > 0 ? 'ok' : 'nol');
+    bars += '<div class="qb' + (i === dow ? ' td' : '') + '"><span class="qv">' + (x ? String(x).replace('.', ',') : '') + '</span><i class="' + n + '" style="height:' + h + 'px;animation-delay:' + (i * 70) + 'ms"></i><em>' + hr[i] + '</em></div>';
+  }
+  return '<div class="tlq"><div class="qbk">' + qurIkon() + '<small>AL QURAN</small></div><div class="qtx"><span>Pekan ini kamu telah tilawah</span><b>' + String(s.tl7.total).replace('.', ',') + '</b><small>Lembar</small></div><div class="qdv"></div><div class="qch">' + bars + '</div></div>';
+}
+function heroKutipan() {
+  var t = (S.home && S.home.tanggal) || nowWIB().s, a = t.split('-'), doy = Math.floor((Date.UTC(+a[0], +a[1] - 1, +a[2]) - Date.UTC(+a[0], 0, 0)) / 864e5), q = KUTIPAN_HARI[doy % KUTIPAN_HARI.length];
+  return '<div class="hqt"><i>&ldquo;' + esc(q[0]) + '&rdquo;</i><small>' + esc(q[1]) + '</small></div>';
+}
 function heroTarget() {
   if (!S.user || S.user.peran === 'Admin' || !S.home || !S.cfg) return '';
   var t = S.home.tanggal, d = dariLog(S.home.hari_ini), tc = targetKlien(d, t);
@@ -678,9 +694,9 @@ function heroHtml() {
     '<div class="hmain" onclick="toggleHero(event)" role="button" tabindex="0" aria-label="Waktu shalat berikutnya, ketuk untuk semua waktu shalat"><div class="hbig"><small id="hnm">Menuju</small><b id="htm">--:--</b><span class="hcd" id="hcd">--:--:--</span></div><div class="hdiv"></div><div class="hnx" id="hnx"></div></div>' +
     '<div class="hall"><div class="prayers" id="prow"></div></div>' +
     '<div class="hloc" onclick="toggleHero(event)"><span>' + ic('pin', '') + ' Tanah Datar</span><span id="hnow"></span><span class="hmore">Semua waktu shalat ' + ic('chev', '') + '</span></div>' +
-    '<div id="htg">' + heroTarget() + '</div></div></div></div>';
+    '<div id="htl">' + heroTilawah() + '</div><div id="htg">' + heroTarget() + '</div><div id="hqt">' + heroKutipan() + '</div></div></div></div>';
 }
-var _shI = -9, _tgI = '';
+var _shI = -9, _tgI = '', _tlI = '';
 function cd2(s) { var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), d = s % 60; return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (d < 10 ? '0' : '') + d; }
 function tickHero(force) {
   var c = $('#hcard'); if (!c) return;
@@ -699,6 +715,7 @@ function tickHero(force) {
       return '<div class="pry' + (i === nx.i ? ' nx' : '') + '"><span class="pi">' + ic(SH_IC[i]) + ((mask & (1 << i)) ? '<span class="ck" title="Sudah dicatat berjamaah">' + ic('check') + '</span>' : '') + '</span><span>' + nm + '</span><small>' + jam2(tt[i]).replace('.', ':') + '</small></div>';
     }).join('');
   }
+  var tl = heroTilawah(); if (tl !== _tlI || force) { _tlI = tl; var ht = $('#htl'); if (ht) ht.innerHTML = tl; }
   var tg = heroTarget(); if (tg !== _tgI || force) { _tgI = tg; var h = $('#htg'); if (h) h.innerHTML = tg; }
   skyPasang(force);
 }
