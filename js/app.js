@@ -193,12 +193,12 @@ function lineChart(pts, o) {
   if (!n) return '<div class="empty sm">Belum ada data</div>';
   var x = function (i) { return n === 1 ? W / 2 : pl + i * (W - pl - pr) / (n - 1); }, y = function (v) { return pt + (100 - Math.max(0, Math.min(100, v))) * (H - pt - pb) / 100; };
   var path = '', area = '', started = false, dots = '', last = -1, i;
-  for (i = 0; i < n; i++) if (pts[i].v !== null && pts[i].v !== undefined) { last = i; path += (started ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(pts[i].v).toFixed(1); if (!started) area = x(i).toFixed(1); started = true; dots += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(pts[i].v).toFixed(1) + '" r="' + (i === last ? 4.5 : 3) + '" fill="var(--card)" stroke="var(--em)" stroke-width="2"/>'; }
+  for (i = 0; i < n; i++) if (pts[i].v !== null && pts[i].v !== undefined) { last = i; path += (started ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(pts[i].v).toFixed(1); if (!started) area = x(i).toFixed(1); started = true; dots += '<circle class="lcd" cx="' + x(i).toFixed(1) + '" cy="' + y(pts[i].v).toFixed(1) + '" r="' + (i === last ? 4.5 : 3) + '" fill="var(--card)" stroke="var(--em)" stroke-width="2"/>'; }
   var gid = 'g' + Math.floor(Math.random() * 1e6), svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="Grafik tren">';
   svg += '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10B981" stop-opacity=".28"/><stop offset="1" stop-color="#10B981" stop-opacity="0"/></linearGradient></defs>';
   [0, 50, 100].forEach(function (g) { svg += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--line)" stroke-width="1"/><text x="2" y="' + (y(g) + 3) + '" font-size="9" fill="var(--mut)">' + g + '</text>'; });
   if (o.target) svg += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(o.target) + '" y2="' + y(o.target) + '" stroke="var(--or)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="' + (W - pr) + '" y="' + (y(o.target) - 4) + '" font-size="9" text-anchor="end" fill="var(--or)" font-weight="700">Target ' + o.target + '</text>';
-  if (path) { var seg = path.split('M').filter(Boolean); svg += '<path d="' + path + '" fill="none" stroke="var(--em)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'; }
+  if (path) { var seg = path.split('M').filter(Boolean); svg += '<path class="lcl" pathLength="1" d="' + path + '" fill="none" stroke="var(--em)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'; }
   svg += dots;
   var step = Math.max(1, Math.ceil(n / 7));
   for (i = 0; i < n; i += step) svg += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" font-size="9" text-anchor="middle" fill="var(--mut)">' + esc(o.label ? o.label(pts[i].t) : pts[i].t) + '</text>';
@@ -206,7 +206,7 @@ function lineChart(pts, o) {
 }
 function ring(p, size, label) {
   var r = 44, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p)), id = 'r' + Math.floor(Math.random() * 1e6);
-  return '<div class="ring"><svg viewBox="0 0 104 104" width="104" height="104"><defs><linearGradient id="' + id + '"><stop offset="0" stop-color="#10B981"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="52" cy="52" r="' + r + '" fill="none" stroke="var(--track)" stroke-width="9"/><circle cx="52" cy="52" r="' + r + '" fill="none" stroke="url(#' + id + ')" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (c * v / 100).toFixed(1) + ' ' + c.toFixed(1) + '"/></svg><div class="c"><b>' + pct(v) + '%</b><span>' + esc(label || '') + '</span></div></div>';
+  return '<div class="ring"><svg viewBox="0 0 104 104" width="104" height="104"><defs><linearGradient id="' + id + '"><stop offset="0" stop-color="#10B981"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="52" cy="52" r="' + r + '" fill="none" stroke="var(--track)" stroke-width="9"/><circle class="rgp" pathLength="100" style="--v:' + v.toFixed(1) + '" cx="52" cy="52" r="' + r + '" fill="none" stroke="url(#' + id + ')" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + v.toFixed(1) + ' 100"/></svg><div class="c"><b>' + pct(v) + '%</b><span>' + esc(label || '') + '</span></div></div>';
 }
 function bar(v, cls) { return '<div class="bar ' + (cls || '') + '"><i style="width:' + Math.max(0, Math.min(100, v)) + '%"></i></div>'; }
 function barCls(v) { return v >= 85 ? '' : (v >= 60 ? 'am' : 'or'); }
@@ -457,7 +457,8 @@ function tampilPesan(tc, tgl) {
   var p = pesanTarget(tc, tgl);
   modal('<div style="text-align:center;padding:6px 4px"><svg class="okc ' + (p.ok ? '' : 'am') + '" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l8 8 15-17"/></svg><h2 class="h2" style="margin-top:10px">' + p.judul + '</h2>' + (tc.total ? '<p class="mut sm" style="margin-top:4px">' + tc.n + ' dari ' + tc.total + ' target amalan hari ini tercapai</p>' : '') + '<p style="margin-top:12px;line-height:1.6">' + esc(p.teks) + '</p>' +
     (p.belum.length ? '<div class="sm mut" style="margin-top:12px;padding:10px;border-radius:12px;background:var(--card2)">Insya Allah bisa kita kejar berikutnya: ' + p.belum.map(esc).join(', ') + '</div>' : '') +
-    '<button class="btn pri blk" style="margin-top:16px" id="psnOk" onclick="closeModal()">' + (p.ok ? 'Aamiin, Alhamdulillah' : 'Aamiin, Insya Allah') + '</button></div>');
+    kutipanHtml() + '<button class="btn pri blk" style="margin-top:16px" id="psnOk" onclick="closeModal()">' + (p.ok ? 'Aamiin, Alhamdulillah' : 'Aamiin, Insya Allah') + '</button></div>');
+  if (p.ok) konfeti(120);
 }
 function terisi(d, tgl) { // [jumlah terisi, total amalan yang berlaku]
   var n = 0, tot = 0, it = [['shalat_berjamaah', popc(d.shalat_mask) > 0], ['subuh_masjid', !!d.subuh_masjid], ['tilawah', nz(d.tilawah) > 0], ['matsurat', !!(d.matsurat_pagi || d.matsurat_petang)], ['puasa_sunnah', !!d.puasa_sunnah], ['ziyadah', nz(d.ziyadah) > 0],
@@ -585,7 +586,8 @@ function paintBeranda() {
   var sisa = ti[1] - ti[0], persenIsi = ti[1] ? ti[0] / ti[1] * 100 : 0, tc = targetKlien(d, t);
   var kem = h.kemarin, batas = (S.cfg.batas_koreksi || 0) >= 1;
   var hj = hijri(t), items = ['shalat_berjamaah', 'subuh_masjid', 'tilawah', 'matsurat', 'qiyamul_lail'];
-  var html = '<div class="stack">' + menuKader() + bannerAntrean() + bannerIngat() + bannerProfil();
+  var html = '<div class="stack">' + menuKader() + '<div id="smw">' + (S.sm ? smHtml() + peringkatHtml(S.sm.liqo) : '') + '</div>' + bannerAntrean() + bannerIngat() + bannerProfil();
+  smMark = S.sm ? JSON.stringify(S.sm) : '';
   html += '<div class="card hl"><div class="row sp" style="align-items:flex-start"><div class="grow"><div class="eyebrow">' + esc(u.peran === 'Kader' ? 'Kader' : (u.peran === 'Naqib' ? 'Naqib/Naqibah' : 'Admin')) + (u.liqo ? ' • Liqo Usrah ' + esc(u.liqo) : '') + '</div>' +
     '<h1 class="h1" style="margin-top:6px">Assalamu\'alaikum, ' + esc(namaDepan(u.nama)) + '</h1>' +
     '</div>' +
@@ -608,6 +610,7 @@ function paintBeranda() {
     '<div class="grow"><b>Liqo Usrah ' + esc(h.liqo.nama) + '</b><div class="sm mut">' + ic('clock', '') + ' ' + esc(h.liqo.hari) + (h.liqo.jam ? ' • ' + esc(h.liqo.jam) + ' WIB' : '') + '</div>' + (h.liqo.naqib ? '<div class="sm b" style="color:var(--em)">Naqib: ' + esc(h.liqo.naqib) + '</div>' : '') + '</div></div>' + perubahanBox(h.liqo) + '</div>';
   html += '</div>';
   $('#view').innerHTML = html;
+  var sw = $('#smw'); if (sw) sw._h = smMark; cuRun(sw); loadSemangat();
 }
 
 /* ============================================================
@@ -755,7 +758,7 @@ function simpanIsi() {
   cSet('home', S.home);
   queuePut(tgl, d); tampilPesan(tc, tgl);
   var b = $('#svb'); btnBusy(b, true, 'Mengirim…');
-  kirimAntrean(true).then(function (ok) { btnBusy(b, false); if (ok) { lsDel(draftKey(tgl)); } if (S.path.indexOf('/isi') === 0 && S.nav) { go('/beranda'); } });
+  kirimAntrean(true).then(function (ok) { btnBusy(b, false); if (ok) { lsDel(draftKey(tgl)); pascaSimpan(); } if (S.path.indexOf('/isi') === 0 && S.nav) { go('/beranda'); } });
 }
 function queueGet() { try { return JSON.parse(lsGet('mut:q:' + S.user.id)) || {}; } catch (e) { return {}; } }
 function queuePut(tgl, d) { var q = queueGet(); q[tgl] = d; lsSet('mut:q:' + S.user.id, JSON.stringify(q)); }
@@ -823,10 +826,11 @@ function paintRiwayat(d) {
   RJK = (d.kader || {}).jenis_kelamin || '';
   if (S.path.indexOf('/riwayat') !== 0) return;
   var st = d.stat, ser = d[RP.g === 'harian' ? 'harian' : (RP.g === 'mingguan' ? 'mingguan' : 'bulanan')], lbl = RP.g === 'bulanan' ? function (t) { return BLN[+t.slice(5, 7) - 1].slice(0, 3); } : (RP.g === 'mingguan' ? function (t) { return tglPendek(t); } : function (t) { return RP.p === 'pekan' ? hari3(t) : +t.slice(8); });
-  var html = '<div class="stack"><div class="card hl"><div class="eyebrow">Evaluasi Ruhaniyah</div><h1 class="h1" style="margin-top:4px">Muhasabah & Istiqomah</h1><p class="sm mut">Perjalanan komitmen ibadah harian Anda</p></div>';
+  var html = '<div class="stack anim"><div class="card hl"><div class="eyebrow">Evaluasi Ruhaniyah</div><h1 class="h1" style="margin-top:4px">Muhasabah & Istiqomah</h1><p class="sm mut">Perjalanan komitmen ibadah harian Anda</p></div>';
+  if (!d.kader || !d.kader.id || !S.user || d.kader.id === S.user.id) html += '<div id="rwx">' + (S.sm ? rwxHtml(S.sm) : '') + '</div>'; rwMark = S.sm ? JSON.stringify(S.sm) : '';
   html += '<div class="seg or">' + [['pekan', 'Pekan Ini'], ['bulan', BLN[+d.periode.to.slice(5, 7) - 1] + ' ' + d.periode.to.slice(0, 4)], ['semua', 'Semua']].map(function (x) { return '<button class="' + (RP.p === x[0] ? 'on' : '') + '" onclick="setRp(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>';
-  html += '<div class="grid2"><div class="card"><div class="row sp wrap g4"><span class="mut b" style="font-size:11px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em">Hari Target Tercapai</span><span class="badge em">🌟</span></div><div class="stat" style="margin-top:6px">' + st.target_penuh + '<small class="mut" style="font-size:14px"> /' + st.hari_terisi + ' Hari</small></div></div>' +
-    '<div class="card"><div class="row sp wrap g4"><span class="mut b" style="font-size:11px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em">Keaktifan Isi</span><span class="badge or">' + st.keaktifan + '%</span></div><div class="stat" style="margin-top:6px">' + st.hari_terisi + '<small class="mut" style="font-size:14px"> /' + st.hari_periode + ' Hari</small></div></div></div>';
+  html += '<div class="grid2"><div class="card"><div class="row sp wrap g4"><span class="mut b" style="font-size:11px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em">Hari Target Tercapai</span><span class="badge em">🌟</span></div><div class="stat" style="margin-top:6px"><span class="cu" data-to="' + st.target_penuh + '">0</span><small class="mut" style="font-size:14px"> /' + st.hari_terisi + ' Hari</small></div></div>' +
+    '<div class="card"><div class="row sp wrap g4"><span class="mut b" style="font-size:11px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em">Keaktifan Isi</span><span class="badge or">' + st.keaktifan + '%</span></div><div class="stat" style="margin-top:6px"><span class="cu" data-to="' + st.hari_terisi + '">0</span><small class="mut" style="font-size:14px"> /' + st.hari_periode + ' Hari</small></div></div></div>';
   if (st.hari_terisi) html += '<div class="card"><div class="row sp"><b>' + ic('star', '') + ' Paling Konsisten</b><span class="sm" style="color:var(--em);font-weight:700">Pencapaian Tertinggi</span></div><div class="grid2" style="margin-top:10px">' + d.konsisten.map(function (k) { return '<div style="padding:12px;border-radius:12px;background:var(--card2)"><div class="sm mut">' + esc(k[0]) + '</div><div class="stat" style="font-size:22px;color:var(--em)">' + k[1] + '%</div></div>'; }).join('') + '</div></div>';
   html += '<button class="lnk" onclick="S.cetakDari=\'riwayat\';S.cp=null;go(\'/cetak\')"><span class="ico or">' + ic('file') + '</span><span class="grow"><b>Cetak Rekap ' + (RP.p === 'pekan' ? 'Pekanan' : 'Bulanan') + '</b><br><span class="sm mut">Kop resmi DPD PKS Tanah Datar</span></span><span class="badge or">PDF</span></button>';
   html += '<div class="card"><div class="row sp wrap"><b>Tren Ketercapaian Target</b><span class="seg" style="padding:3px;gap:2px">' + [['harian', 'Harian'], ['mingguan', 'Pekan'], ['bulanan', 'Bulan']].map(function (g) { return '<button class="' + (RP.g === g[0] ? 'on' : '') + '" style="padding:5px 10px;font-size:12px" onclick="setRg(\'' + g[0] + '\')">' + g[1] + '</button>'; }).join('') + '</span></div><div style="margin-top:8px">' + lineChart(ser, { label: lbl }) + '</div></div>';
@@ -839,6 +843,7 @@ function paintRiwayat(d) {
   });
   html += '</div><div class="quote"><i>"Amalan yang paling dicintai Allah adalah yang terus-menerus dikerjakan walaupun sedikit." (HR. Bukhari & Muslim)</i></div></div>';
   $('#view').innerHTML = html;
+  fxRiwayat();
 }
 function targetBadge(t) { if (!t || !t.total) return '<span class="badge bl">Udzur</span>'; return t.ok ? '<span class="badge em">✓ Target penuh</span>' : '<span class="badge">' + t.n + '/' + t.total + ' target</span>'; }
 function udzurNaqib(d) {
@@ -1544,6 +1549,7 @@ function paintPengaturan(c) {
     '<div class="card"><h2 class="t-md">Keringanan Udzur</h2><p class="sm mut">Kader memilih jenis udzur saat mengisi: haid/nifas (khusus perempuan), sakit, safar, atau lainnya. Amalan yang diberi keringanan tidak dihitung dalam target pada hari itu. Pilihan di bawah adalah <b>isian awal untuk haid/nifas</b>; kader masih bisa mengubahnya. Haid/nifas hanya terlihat oleh kader itu sendiri, sedangkan sakit/safar/lainnya terlihat oleh naqib/naqibah untuk pendampingan.</p>' + UDZUR.map(function (u) { return '<label class="row" style="padding:8px 0;gap:10px"><input type="checkbox" id="u_' + u[0] + '"' + (((c.udzur_amalan || []).indexOf(u[0]) >= 0) ? ' checked' : '') + ' style="width:20px;height:20px;accent-color:var(--em)"><span>' + u[1] + '</span></label>'; }).join('') + '<div style="margin-top:8px">' + f('batas_udzur_sakit', 'Tandai bila udzur sakit/safar berlangsung ≥ ... hari berturut-turut (1–14)', c.batas_udzur_sakit || 7) + '</div></div>' +
     '<div class="card"><h2 class="t-md">Batas Status Laporan</h2><p class="sm mut">Pada laporan PDF, amalan berstatus "Tercapai" bila terpenuhi pada minimal persentase hari berikut (50–100).</p>' + f('ambang_target', 'Batas Tercapai (%)', c.ambang_target || 80) + '</div>' +
     '<div class="card"><h2 class="t-md">Tanggal Hijriyah</h2><p class="sm mut">Tanggal Hijriyah berganti otomatis setelah Maghrib (pukul 18.00 WIB). Bila berbeda dengan kalender Kemenag, atur koreksi di bawah: 0 = bawaan, -1 = mundur sehari, 1 = maju sehari.</p>' + f('hijri_koreksi', 'Koreksi tanggal Hijriyah (-2 sampai 2 hari)', c.hijri_koreksi || 0) + '</div>' +
+    '<div class="card"><h2 class="t-md">Semangat &amp; Peringkat</h2><p class="sm mut">Peringkat Usrah menampilkan target bersama per kelompok (bukan peringkat perorangan). Matikan bila tidak diinginkan.</p><label class="lbl" for="s_peringkat_liqo">Peringkat Usrah di Beranda kader</label><select class="sel" id="s_peringkat_liqo"><option value="on"' + (c.peringkat_liqo === 'off' ? '' : ' selected') + '>Tampilkan</option><option value="off"' + (c.peringkat_liqo === 'off' ? ' selected' : '') + '>Sembunyikan</option></select></div>' +
     '<button class="btn pri blk" id="ssv" onclick="simpanSet()">Simpan Pengaturan</button></div>';
   $('#view').innerHTML = html;
 }
@@ -1582,7 +1588,7 @@ function pilihBg(inp) {
 function hapusBg() { $('#s_bg_login').value = ''; $('#s_bg_prev').style.backgroundImage = 'none'; $('#s_bg_info').textContent = 'Foto latar dihapus. Tekan "Simpan Pengaturan" untuk menerapkan.'; }
 function hapusLogo() { $('#s_logo_url').value = ''; $('#s_logo_prev').innerHTML = ic('shield'); $('#s_logo_info').textContent = 'Logo dihapus. Tekan "Simpan Pengaturan" untuk menerapkan.'; }
 function simpanSet() {
-  var p = {}; ['nama_aplikasi', 'sub_judul', 'nama_org', 'kabupaten', 'bidang', 'alamat', 'no_dok_prefix', 'logo_url', 'bg_login', 'pengumuman', 'batas_koreksi', 'batas_udzur_sakit', 'hijri_koreksi', 'ambang_target', 'target_ziyadah', 'target_tilawah', 'target_olahraga'].forEach(function (k) { p[k] = $('#s_' + k).value; });
+  var p = {}; ['nama_aplikasi', 'sub_judul', 'nama_org', 'kabupaten', 'bidang', 'alamat', 'no_dok_prefix', 'logo_url', 'bg_login', 'pengumuman', 'batas_koreksi', 'batas_udzur_sakit', 'hijri_koreksi', 'ambang_target', 'target_ziyadah', 'target_tilawah', 'target_olahraga', 'peringkat_liqo'].forEach(function (k) { p[k] = $('#s_' + k).value; });
   p.target_amalan = UDZUR.filter(function (u) { return $('#t_' + u[0]).checked; }).map(function (u) { return u[0]; });
   p.udzur_amalan = UDZUR.filter(function (u) { return $('#u_' + u[0]).checked; }).map(function (u) { return u[0]; });
   var b = $('#ssv'); btnBusy(b, true, 'Menyimpan…');
@@ -1784,6 +1790,235 @@ function refreshNow() {
 document.addEventListener('click', function (e) {
   if (e.target.closest && e.target.closest('.bnav button, .fab, #svb')) { try { if (navigator.vibrate) navigator.vibrate(8); } catch (x) { } }
 }, true);
+
+
+/* ============================================================
+ * SEMANGAT v3: maskot, level & XP, lencana, tantangan pekan, kalender amal,
+ * peringkat Usrah (target bersama), perayaan, kartu bagikan, Rekap "Wrapped"
+ * ============================================================ */
+var FLAME = 'M50 6C56 24 80 34 80 62C80 82 66 94 50 94C34 94 20 82 20 62C20 46 30 40 36 28C40 36 44 38 46 36C48 26 46 16 50 6Z';
+var LV_NAMA = ['Pemula', 'Pejalan Amal', 'Istiqomah', 'Penjaga Amal', 'Pejuang Amal', 'Mujahid Amal', 'Teladan Kader'];
+function lvHitung(xp) {
+  xp = xp || 0; var lv = Math.floor(Math.sqrt(xp / 40)) + 1, a = 40 * (lv - 1) * (lv - 1), b = 40 * lv * lv;
+  return { lv: lv, nama: LV_NAMA[Math.min(lv - 1, LV_NAMA.length - 1)], pct: Math.round((xp - a) / (b - a) * 100), sisa: b - xp, xp: xp };
+}
+var LENCANA = [
+  { id: 's3', n: 'Api Pertama', d: 'Mengisi 3 hari berturut-turut', ic: 'flame', p: function (s) { return [s.terbaik, 3]; } },
+  { id: 's7', n: 'Sepekan Istiqomah', d: 'Mengisi 7 hari berturut-turut', ic: 'flame', p: function (s) { return [s.terbaik, 7]; } },
+  { id: 's30', n: 'Sebulan Tanpa Putus', d: 'Mengisi 30 hari berturut-turut', ic: 'flame', p: function (s) { return [s.terbaik, 30]; } },
+  { id: 'sb7', n: 'Pejuang Subuh', d: 'Subuh tepat waktu 7 hari', ic: 'sunrise', p: function (s) { return [s.cnt.subuh, 7]; } },
+  { id: 'sb30', n: 'Penjaga Subuh', d: 'Subuh tepat waktu 30 hari', ic: 'sunrise', p: function (s) { return [s.cnt.subuh, 30]; } },
+  { id: 'tl50', n: "Sahabat Al-Qur'an", d: 'Membaca 50 lembar', ic: 'book', p: function (s) { return [s.cnt.tilawah_lembar, 50]; } },
+  { id: 'tl200', n: "Pecinta Al-Qur'an", d: 'Membaca 200 lembar', ic: 'book', p: function (s) { return [s.cnt.tilawah_lembar, 200]; } },
+  { id: 'zy50', n: 'Penghafal', d: 'Menambah 50 ayat hafalan', ic: 'beads', p: function (s) { return [s.cnt.ziyadah_ayat, 50]; } },
+  { id: 'tj10', n: 'Qiyamul Lail', d: 'Tahajjud 10 malam', ic: 'moon', p: function (s) { return [s.cnt.tahajjud, 10]; } },
+  { id: 'tp10', n: 'Target Sempurna', d: 'Target harian tercapai 10 hari', ic: 'check', p: function (s) { return [s.cnt.penuh, 10]; } },
+  { id: 'tp50', n: 'Master Target', d: 'Target harian tercapai 50 hari', ic: 'star', p: function (s) { return [s.cnt.penuh, 50]; } },
+  { id: 'lq10', n: 'Setia Liqo', d: 'Hadir Liqo Usrah 10 kali', ic: 'users', p: function (s) { return [s.cnt.liqo, 10]; } },
+  { id: 'or600', n: 'Sehat Kuat', d: 'Berolahraga 600 menit', ic: 'run', p: function (s) { return [s.cnt.olahraga_menit, 600]; } },
+  { id: 'h100', n: 'Seratus Hari', d: 'Mencatat amalan 100 hari', ic: 'cal', p: function (s) { return [s.cnt.hari, 100]; } }
+];
+function lencanaStatus(s) { return LENCANA.map(function (o) { var p = o.p(s); return { o: o, on: p[0] >= p[1], cur: p[0], max: p[1] }; }); }
+function maskot(streak, px) {
+  var L = streak >= 30 ? 3 : (streak >= 7 ? 2 : (streak >= 1 ? 1 : 0)), co = [['#B8C0CC', '#8A94A6'], ['#FDBA74', '#F97316'], ['#FCD34D', '#EA580C'], ['#FEF08A', '#F59E0B']][L], id = 'mk' + Math.floor(Math.random() * 1e6);
+  var mata = L === 0 ? '<path d="M35 62q5 4 10 0M55 62q5 4 10 0" fill="none" stroke="#3B2A1A" stroke-width="3" stroke-linecap="round"/>' : '<circle cx="40" cy="62" r="4.5" fill="#3B2A1A"/><circle cx="60" cy="62" r="4.5" fill="#3B2A1A"/><circle cx="41.6" cy="60.4" r="1.5" fill="#fff"/><circle cx="61.6" cy="60.4" r="1.5" fill="#fff"/>';
+  var mulut = L === 0 ? '<path d="M44 74h12" stroke="#3B2A1A" stroke-width="3" stroke-linecap="round"/>' : (L === 1 ? '<path d="M42 72q8 8 16 0" fill="none" stroke="#3B2A1A" stroke-width="3" stroke-linecap="round"/>' : '<path d="M41 71q9 12 18 0z" fill="#3B2A1A"/>');
+  var pipi = L ? '<circle cx="32" cy="70" r="4" fill="#FB7185" opacity=".45"/><circle cx="68" cy="70" r="4" fill="#FB7185" opacity=".45"/>' : '';
+  var kilau = L === 3 ? '<path class="mks" d="M12 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FDE047"/><path class="mks s2" d="M86 30l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#FDE047"/>' : '';
+  return '<svg class="mk l' + L + '" viewBox="0 0 100 100" width="' + px + '" height="' + px + '" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + co[0] + '"/><stop offset="1" stop-color="' + co[1] + '"/></linearGradient></defs><path class="mkb" d="' + FLAME + '" fill="url(#' + id + ')"/><path d="M50 40C54 49 64 55 64 68C64 79 57 86 50 86C43 86 36 79 36 68C36 59 45 53 47 45C48 47 50 44 50 40Z" fill="#fff" opacity=".2"/>' + pipi + mata + mulut + kilau + '</svg>';
+}
+function salamWaktu() { var h = nowWIB().h; return h < 4 ? 'Selamat malam' : (h < 11 ? 'Selamat pagi' : (h < 15 ? 'Selamat siang' : (h < 18 ? 'Selamat sore' : 'Selamat malam'))); }
+function tantangan(s) {
+  var hari = Date.UTC(+s.tanggal.slice(0, 4), +s.tanggal.slice(5, 7) - 1, +s.tanggal.slice(8, 10)) / 86400000, w = Math.floor((hari + 3) / 7), pk = s.pekan, pr = S.user && S.user.jenis_kelamin === 'Perempuan';
+  var T = [{ t: 'Capai target harian 5 hari pekan ini', c: pk.penuh, m: 5 }, { t: (pr ? 'Subuh tepat waktu' : 'Subuh di masjid') + ' 5 hari pekan ini', c: pk.subuh, m: 5 }, { t: 'Tilawah sesuai target 6 hari pekan ini', c: pk.tilawah, m: 6 }, { t: 'Tahajjud 3 malam pekan ini', c: pk.tahajjud, m: 3 }];
+  return T[w % 4];
+}
+function smHtml() {
+  var s = S.sm; if (!s) return '<div class="skc"><div class="sk t"></div><div class="sk l"></div></div>';
+  var lv = lvHitung(s.xp), L = lencanaStatus(s), on = L.filter(function (x) { return x.on; }), off = L.filter(function (x) { return !x.on; }), tg = tantangan(s), pc = Math.min(100, Math.round(tg.c / tg.m * 100));
+  off.sort(function (a, b) { return b.cur / b.max - a.cur / a.max; });
+  var chips = on.slice(-4).concat(off.slice(0, Math.max(1, 5 - Math.min(4, on.length)))).slice(0, 5).map(function (x) { return '<span class="bch ' + (x.on ? 'on' : 'off') + '" title="' + esc(x.o.n) + '"><span class="bci">' + ic(x.o.ic, '') + '</span><small>' + esc(x.o.n) + '</small>' + (x.on ? '' : '<em>' + Math.min(x.max, Math.round(x.cur * 10) / 10) + '/' + x.max + '</em>') + '</span>'; }).join('');
+  return '<div class="smc spot"><div class="smh"><div class="mkw">' + maskot(s.streak, 88) + '</div><div class="grow"><div class="sm2">' + salamWaktu() + ', ' + esc(namaDepan(S.user.nama)) + '</div><div class="lvl"><b>Level ' + lv.lv + '</b> &middot; ' + esc(lv.nama) + '</div><div class="xpb"><i style="width:' + lv.pct + '%"></i></div><div class="xps">' + lv.xp + ' XP &middot; ' + lv.sisa + ' XP lagi ke Level ' + (lv.lv + 1) + '</div></div></div>' +
+    '<div class="smst"><span>' + ic('flame', '') + ' <b class="cu" data-to="' + s.streak + '">0</b> hari berturut-turut</span><span>Terbaik <b>' + s.terbaik + '</b></span></div>' +
+    '<div class="chl' + (pc >= 100 ? ' done' : '') + '"><div class="row sp sm"><b>' + (pc >= 100 ? ic('check', '') + ' Tantangan pekan ini selesai!' : 'Tantangan Pekan Ini') + '</b><span>' + Math.min(tg.c, tg.m) + '/' + tg.m + '</span></div><div class="sm">' + esc(tg.t) + '</div><div class="bar"><i style="width:' + pc + '%"></i></div></div>' +
+    '<div class="bdg" onclick="sheetLencana()" role="button" tabindex="0" aria-label="Lihat semua lencana">' + chips + '</div>' +
+    '<div class="smb"><button class="btn sm" onclick="sheetLencana()">' + ic('star', '') + ' ' + on.length + '/' + L.length + ' Lencana</button><button class="btn sm" onclick="bagikanKartu(\'pekan\')">' + ic('send', '') + ' Bagikan</button><button class="btn sm pri" onclick="wrapped()">' + ic('trend', '') + ' Rekap Bulan</button></div></div>';
+}
+function peringkatHtml(l) {
+  if (!l || !l.aktif || !l.punya) return '';
+  if (l.kecil) return '<div class="card spot"><b>Peringkat Usrah</b><p class="sm mut" style="margin-top:4px">Usrah ' + esc(l.nama) + ' baru berisi ' + l.n + ' anggota. Peringkat tampil bila anggota minimal 3 orang.</p></div>';
+  var rows = l.top.map(function (o, i) { return (i === 5 ? '<div class="rkd">&hellip;</div>' : '') + '<div class="rk' + (o.saya ? ' me' : '') + '"><span class="no">' + o.no + '</span><div class="grow"><div class="row sp sm"><b class="cut">' + esc(o.nama) + (o.saya ? ' (Usrah Anda)' : '') + '</b><span><b>' + o.persen + '%</b></span></div>' + bar(o.persen, barCls(o.persen)) + '</div></div>'; }).join('');
+  return '<div class="card spot"><div class="row sp"><div><b>Peringkat Usrah Pekan Ini</b><div class="sm mut">Usrah Anda urutan ' + l.no + ' dari ' + l.dari + '</div></div><span class="ico or">' + ic('users') + '</span></div><div class="rkw">' + rows + '</div>' +
+    '<p class="sm mut" style="margin-top:10px">' + l.ada + ' dari ' + l.n + ' anggota Usrah Anda sudah mengisi hari ini. Ini target bersama untuk saling menyemangati, bukan perlombaan perorangan.</p></div>';
+}
+function paintSemangat(d) {
+  S.sm = d; var id = S.user ? S.user.id : '-';
+  if (lsGet('mut_bdg:' + id) === null) { lsSet('mut_bdg:' + id, JSON.stringify(lencanaStatus(d).filter(function (x) { return x.on; }).map(function (x) { return x.o.id; }))); lsSet('mut_lv:' + id, String(lvHitung(d.xp).lv)); }
+  var hs = JSON.stringify(d), el = $('#smw'); if (el && S.path.indexOf('/beranda') === 0 && el._h !== hs) { el._h = hs; el.innerHTML = smHtml() + peringkatHtml(d.liqo); cuRun(el); }
+  var rx = $('#rwx'); if (rx && S.path.indexOf('/riwayat') === 0 && rx._h !== hs) { rx._h = hs; rx.innerHTML = rwxHtml(d); cuRun(rx); }
+}
+function loadSemangat() {
+  if (!S.user || S.user.peran === 'Admin') return;
+  var c = cGet('sm'); if (c) paintSemangat(c.d);
+  if (c && Date.now() - c.t < 60000) return;
+  call('semangat', {}, { retry: false }).then(function (d) { cSet('sm', d); paintSemangat(d); }).catch(function () { if (!S.sm) { var e = $('#smw'); if (e) e.innerHTML = ''; var r = $('#rwx'); if (r) r.innerHTML = ''; } });
+}
+function sheetLencana() {
+  var s = S.sm; if (!s) return; var L = lencanaStatus(s);
+  modal('<div class="row sp"><h2 class="h2">Lencana Saya</h2><button class="ib" onclick="closeModal()" aria-label="Tutup">' + ic('x') + '</button></div><p class="sm mut" style="margin-top:4px">' + L.filter(function (x) { return x.on; }).length + ' dari ' + L.length + ' lencana terbuka. Terus istiqomah!</p><div class="lgrid">' + L.map(function (x) {
+    return '<div class="lcn ' + (x.on ? 'on' : 'off') + '"><span class="bci">' + ic(x.o.ic, '') + '</span><b>' + esc(x.o.n) + '</b><small>' + esc(x.o.d) + '</small>' + (x.on ? '' : '<div class="bar"><i style="width:' + Math.min(100, Math.round(x.cur / x.max * 100)) + '%"></i></div><em>' + Math.min(x.max, Math.round(x.cur * 10) / 10) + ' / ' + x.max + '</em>') + '</div>';
+  }).join('') + '</div>');
+}
+
+/* Kalender amal (Riwayat) */
+function rwxHtml(s) {
+  var mulai = s.kal.mulai, pad = (pD(mulai).getUTCDay() + 6) % 7, cells = '', i, v, lv;
+  for (i = 0; i < pad; i++) cells += '<i class="hc pad"></i>';
+  for (i = 0; i < s.kal.v.length; i++) {
+    v = s.kal.v[i]; lv = v === null ? 0 : (v >= 100 ? 4 : (v >= 75 ? 3 : (v >= 40 ? 2 : 1)));
+    cells += '<button class="hc h' + lv + '" style="animation-delay:' + Math.min(900, i * 9) + 'ms" onclick="hmTip(' + i + ')" aria-label="' + tglPendek(addD(mulai, i)) + '"></button>';
+  }
+  var lv2 = lvHitung(s.xp);
+  return '<div class="card hm spot"><div class="row sp"><b>Kalender Amal</b><span class="sm mut">12 pekan terakhir</span></div><div class="hmg">' + cells + '</div><div class="hml"><span>Kosong</span><i class="hc h1"></i><i class="hc h2"></i><i class="hc h3"></i><i class="hc h4"></i><span>Target penuh</span></div>' +
+    '<div class="hmt"><div><b class="cu" data-to="' + s.streak + '">0</b><small>streak</small></div><div><b class="cu" data-to="' + s.terbaik + '">0</b><small>streak terbaik</small></div><div><b>Lv ' + lv2.lv + '</b><small>' + esc(lv2.nama) + '</small></div></div></div>' +
+    '<button class="wrb" onclick="wrapped()"><span class="wri">' + ic('trend', '') + '</span><span class="grow"><b>Rekap Bulan Ini</b><br><span class="sm">Lihat perjalanan amalmu seperti cerita</span></span>' + ic('chev', '') + '</button>';
+}
+function hmTip(i) { var s = S.sm; if (!s) return; var v = s.kal.v[i]; toast(tglPendek(addD(s.kal.mulai, i)) + ': ' + (v === null ? 'belum diisi' : v + '% target tercapai'), ''); }
+
+/* Hitung naik */
+function cuRun(root) {
+  var els = (root || document).querySelectorAll('.cu'), i;
+  for (i = 0; i < els.length; i++) (function (el) {
+    if (el._d) return; el._d = 1;
+    var to = parseFloat(el.getAttribute('data-to')) || 0, dec = parseInt(el.getAttribute('data-dec'), 10) || 0, t0 = null, dur = FX.rm ? 0 : 900;
+    function fmt(v) { return v.toFixed(dec).replace('.', ','); }
+    if (!dur) { el.textContent = fmt(to); return; }
+    el.textContent = fmt(0);
+    requestAnimationFrame(function step(ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(to * e); if (p < 1) requestAnimationFrame(step); });
+  })(els[i]);
+}
+var smMark = '', rwMark = '';
+function fxRiwayat() { var rx = $('#rwx'); if (rx) rx._h = rwMark; cuRun($('#view')); loadSemangat(); }
+
+/* Perayaan */
+var KUTIPAN = [
+  ['Amalan yang paling dicintai Allah adalah yang terus-menerus walaupun sedikit.', 'HR. Bukhari & Muslim'],
+  ['Sesungguhnya bersama kesulitan ada kemudahan.', 'QS. Al-Insyirah: 6'],
+  ['Maka ingatlah kepada-Ku, niscaya Aku ingat kepadamu.', 'QS. Al-Baqarah: 152'],
+  ["Sebaik-baik kalian adalah yang mempelajari Al-Qur'an dan mengajarkannya.", 'HR. Bukhari'],
+  ['Allah tidak membebani seseorang melainkan sesuai kesanggupannya.', 'QS. Al-Baqarah: 286'],
+  ['Barangsiapa bertakwa kepada Allah, Dia akan membuatkan baginya jalan keluar.', 'QS. At-Talaq: 2'],
+  ['Sesungguhnya Allah bersama orang-orang yang sabar.', 'QS. Al-Baqarah: 153'],
+  ['Shalat berjamaah lebih utama 27 derajat daripada shalat sendirian.', 'HR. Bukhari & Muslim'],
+  ['Barangsiapa menunjukkan kepada kebaikan, ia mendapat pahala seperti pelakunya.', 'HR. Muslim'],
+  ['Bersegeralah menuju ampunan dari Tuhanmu dan surga yang luasnya seluas langit dan bumi.', 'QS. Ali Imran: 133']
+];
+function kutipanAcak() { return KUTIPAN[Math.floor(Math.random() * KUTIPAN.length)]; }
+function kutipanHtml() { var q = kutipanAcak(); return '<div class="qt"><i>&ldquo;' + esc(q[0]) + '&rdquo;</i><small>' + esc(q[1]) + '</small></div>'; }
+function konfeti(n) {
+  if (FX.rm) return;
+  var cv = document.createElement('canvas'); cv.className = 'cfx'; cv.width = window.innerWidth; cv.height = window.innerHeight; document.body.appendChild(cv);
+  var x = cv.getContext('2d'), P = [], C = ['#F97316', '#FDBA74', '#FACC15', '#10B981', '#38BDF8', '#F43F5E'], i, t0 = performance.now();
+  for (i = 0; i < (n || 110); i++) P.push({ x: cv.width / 2 + (Math.random() - .5) * 80, y: cv.height * .62, vx: (Math.random() - .5) * 14, vy: -8 - Math.random() * 12, s: 5 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: C[i % C.length] });
+  (function f(t) {
+    var e = t - t0; x.clearRect(0, 0, cv.width, cv.height);
+    P.forEach(function (p) { p.vy += .35; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.globalAlpha = Math.max(0, 1 - e / 2600); x.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .6); x.restore(); });
+    if (e < 2600) requestAnimationFrame(f); else cv.remove();
+  })(t0);
+}
+function pascaSimpan() {
+  lsDel(ckey('sm'));
+  call('semangat', {}, { retry: false }).then(function (d) {
+    cSet('sm', d); var id = S.user.id, k1 = 'mut_bdg:' + id, k2 = 'mut_lv:' + id, st = lencanaStatus(d), lv = lvHitung(d.xp), pr = null, plv;
+    try { pr = JSON.parse(lsGet(k1)); } catch (e) { } plv = parseInt(lsGet(k2), 10);
+    lsSet(k1, JSON.stringify(st.filter(function (x) { return x.on; }).map(function (x) { return x.o.id; }))); lsSet(k2, String(lv.lv));
+    paintSemangat(d); if (!pr) return;
+    var baru = st.filter(function (x) { return x.on && pr.indexOf(x.o.id) < 0; });
+    if (baru.length) setTimeout(function () { toast('Lencana baru: ' + baru.map(function (x) { return x.o.n; }).join(', '), 'ok'); konfeti(160); }, 1400);
+    else if (plv && lv.lv > plv) setTimeout(function () { toast('Naik ke Level ' + lv.lv + ': ' + lv.nama, 'ok'); konfeti(130); }, 1400);
+  }).catch(function () { });
+}
+
+/* Kartu bagikan (PNG 1080x1920) */
+function rrect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+function wrapTxt(x, t, cx, y, maxW, lh) { var w = t.split(' '), ln = '', i, tt; for (i = 0; i < w.length; i++) { tt = ln ? ln + ' ' + w[i] : w[i]; if (x.measureText(tt).width > maxW && ln) { x.fillText(ln, cx, y); y += lh; ln = w[i]; } else ln = tt; } if (ln) x.fillText(ln, cx, y); return y; }
+function gambarKartuRekap(o, cb) {
+  var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'), FF = (getComputedStyle(document.body).fontFamily || 'sans-serif');
+  var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#F97316'); g.addColorStop(.55, '#C2410C'); g.addColorStop(1, '#7C2D12'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#fff'; x.globalAlpha = .07; [[900, 200, 380], [120, 760, 300], [980, 1300, 420], [60, 1750, 260]].forEach(function (c) { x.beginPath(); x.arc(c[0], c[1], c[2], 0, 7); x.fill(); }); x.globalAlpha = 1;
+  x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '800 52px ' + FF; x.fillText('AmalKu PKS', W / 2, 150);
+  x.font = '600 32px ' + FF; x.globalAlpha = .85; x.fillText('Mutaba\'ah Amalan Yaumi \u2022 PKS Tanah Datar', W / 2, 200); x.globalAlpha = 1;
+  x.font = '800 78px ' + FF; x.fillText(o.judul, W / 2, 360); x.font = '600 38px ' + FF; x.globalAlpha = .9; x.fillText(o.sub, W / 2, 420); x.globalAlpha = 1;
+  var L = o.streak >= 30 ? 3 : (o.streak >= 7 ? 2 : (o.streak >= 1 ? 1 : 0)), fg = x.createLinearGradient(0, 480, 0, 880), cs = [['#D1D5DB', '#9CA3AF'], ['#FED7AA', '#FB923C'], ['#FDE68A', '#F59E0B'], ['#FEF9C3', '#FACC15']][L];
+  fg.addColorStop(0, cs[0]); fg.addColorStop(1, cs[1]);
+  x.save(); x.translate(W / 2 - 230, 470); x.scale(4.6, 4.6); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 30; x.fillStyle = fg; x.fill(new Path2D(FLAME)); x.restore();
+  x.fillStyle = '#3B2A1A'; x.beginPath(); x.arc(W / 2 - 46, 755, 20, 0, 7); x.arc(W / 2 + 46, 755, 20, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(W / 2 - 38, 747, 7, 0, 7); x.arc(W / 2 + 54, 747, 7, 0, 7); x.fill();
+  x.strokeStyle = '#3B2A1A'; x.lineWidth = 11; x.lineCap = 'round'; x.beginPath(); x.arc(W / 2, 800, 36, .15 * Math.PI, .85 * Math.PI); x.stroke();
+  x.fillStyle = '#fff'; x.font = '800 200px ' + FF; x.fillText(String(o.streak), W / 2, 1090); x.font = '700 42px ' + FF; x.fillText('hari berturut-turut', W / 2, 1150);
+  var bx = 70, bw = 290, gap = 30, by = 1230, bh = 220;
+  o.angka.forEach(function (a, i) { var px = bx + i * (bw + gap); x.fillStyle = 'rgba(255,255,255,.16)'; rrect(x, px, by, bw, bh, 36); x.fill(); x.fillStyle = '#fff'; x.font = '800 84px ' + FF; x.fillText(String(a[0]), px + bw / 2, by + 110); x.font = '600 29px ' + FF; x.globalAlpha = .9; wrapTxt(x, a[1], px + bw / 2, by + 160, bw - 30, 34); x.globalAlpha = 1; });
+  x.fillStyle = '#FFD58A'; rrect(x, W / 2 - 330, 1520, 660, 96, 48); x.fill(); x.fillStyle = '#7C2D12'; x.font = '800 40px ' + FF; x.fillText(o.lv + ' \u2022 ' + o.nb + ' lencana', W / 2, 1582);
+  x.fillStyle = '#fff'; x.font = 'italic 600 34px ' + FF; x.globalAlpha = .92; wrapTxt(x, '\u201CAmalan yang paling dicintai Allah adalah yang terus-menerus walaupun sedikit.\u201D \u2014 HR. Bukhari & Muslim', W / 2, 1690, 880, 44); x.globalAlpha = 1;
+  x.font = '700 34px ' + FF; x.globalAlpha = .85; x.fillText(o.nama + ' \u2022 AmalKu PKS', W / 2, 1878); x.globalAlpha = 1;
+  cv.toBlob(function (b) { cb(b); }, 'image/png');
+}
+function bagikanKartu(jenis) {
+  var s = S.sm; if (!s) { toast('Data belum siap, coba lagi sebentar', 'err'); return; }
+  var lv = lvHitung(s.xp), nb = lencanaStatus(s).filter(function (x) { return x.on; }).length, nama = namaDepan(S.user.nama);
+  function jadi(o) {
+    gambarKartuRekap(o, function (blob) {
+      S.kb = blob; if (S.ku) URL.revokeObjectURL(S.ku); S.ku = URL.createObjectURL(blob);
+      modal('<div class="row sp"><h2 class="h2">Kartu Bagikan</h2><button class="ib" onclick="closeModal()" aria-label="Tutup">' + ic('x') + '</button></div><img class="kimg" src="' + S.ku + '" alt="Pratinjau kartu rekap"><div class="row" style="margin-top:12px"><button class="btn grow" onclick="unduhKartu()">' + ic('download', '') + ' Unduh</button><button class="btn pri grow" onclick="kirimKartu()">' + ic('send', '') + ' Bagikan</button></div>');
+    });
+  }
+  if (jenis === 'bulan') ambilBulan().then(function (d) {
+    if (!d) { toast('Data bulan ini belum tersedia', 'err'); return; } var st = d.stat;
+    jadi({ judul: 'Rekap ' + BLN[+d.periode.to.slice(5, 7) - 1], sub: 'Perjalanan amal ' + nama, nama: nama, streak: s.streak, lv: 'Level ' + lv.lv + ' ' + lv.nama, nb: nb, angka: [[st.hari_terisi, 'hari mencatat amalan'], [st.target_penuh, 'hari target tercapai'], [st.tilawah_total, 'lembar tilawah']] });
+  });
+  else jadi({ judul: 'Rekap Pekan Saya', sub: nama + ' \u2022 ' + tglPendek(s.tanggal), nama: nama, streak: s.streak, lv: 'Level ' + lv.lv + ' ' + lv.nama, nb: nb, angka: [[s.pekan.terisi, 'hari mencatat pekan ini'], [s.pekan.penuh, 'hari target tercapai'], [s.terbaik, 'streak terbaik (hari)']] });
+}
+function kirimKartu() {
+  var b = S.kb; if (!b) return; var f = null; try { f = new File([b], 'amalku-rekap.png', { type: 'image/png' }); } catch (e) { }
+  if (f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'Rekap AmalKu', text: 'Rekap amalan saya di AmalKu PKS' }).catch(function () { }); else unduhKartu();
+}
+function unduhKartu() { if (!S.ku) return; var a = document.createElement('a'); a.href = S.ku; a.download = 'amalku-rekap.png'; document.body.appendChild(a); a.click(); a.remove(); toast('Kartu diunduh', 'ok'); }
+
+/* Rekap "Wrapped": cerita layar penuh */
+function ambilBulan() {
+  var c = cGet('riw:bulan'); if (c && Date.now() - c.t < 300000) return Promise.resolve(c.d);
+  return call('riwayat', { periode: 'bulan' }).then(function (d) { cSet('riw:bulan', d); return d; }).catch(function () { return c ? c.d : null; });
+}
+var WR = { i: 0, n: 0, tm: 0, sl: [] };
+function wrapped() {
+  toast('Menyiapkan rekap…', '');
+  var pS = S.sm ? Promise.resolve(S.sm) : call('semangat', {}, { retry: false }).then(function (d) { cSet('sm', d); S.sm = d; return d; }).catch(function () { return null; });
+  Promise.all([ambilBulan(), pS]).then(function (r) { if (!r[0]) { toast('Belum ada data bulan ini', 'err'); return; } bukaWrapped(r[0], r[1]); });
+}
+function bukaWrapped(d, s) {
+  var st = d.stat, bln = BLN[+d.periode.to.slice(5, 7) - 1], lv = lvHitung(s ? s.xp : 0), nb = s ? lencanaStatus(s).filter(function (x) { return x.on; }).length : 0, top = d.konsisten || [], str = s ? s.streak : 0, q = kutipanAcak();
+  WR.sl = [
+    { c: 'wa', h: '<div class="wmk">' + maskot(str, 150) + '</div><div class="wk">Rekap ' + bln + '</div><h2>Perjalanan amalmu bulan ini</h2><p>Ketuk untuk melanjutkan</p>' },
+    { c: 'wb', h: '<p>Kamu mencatat amalan selama</p><div class="wn"><span class="cu" data-to="' + st.hari_terisi + '">0</span></div><p>hari dari ' + st.hari_periode + ' hari &middot; keaktifan <b>' + st.keaktifan + '%</b></p>' },
+    { c: 'wc', h: '<p>Hari target harian tercapai</p><div class="wn"><span class="cu" data-to="' + st.target_penuh + '">0</span></div><p>' + (s && s.terbaik ? 'Streak terbaikmu <b>' + s.terbaik + '</b> hari berturut-turut' : 'Terus tambah, insya Allah') + '</p>' },
+    { c: 'wd', h: '<p>Amalan terbaikmu</p><div class="wt">' + esc(top[0] ? top[0][0] : '-') + '</div><div class="wn"><span class="cu" data-to="' + (top[0] ? top[0][1] : 0) + '">0</span><small>%</small></div>' + (top[1] ? '<p>disusul ' + esc(top[1][0]) + ' <b>' + top[1][1] + '%</b></p>' : '') },
+    { c: 'we', h: '<p>Bulan ini kamu membaca Al-Qur\'an</p><div class="wn"><span class="cu" data-to="' + st.tilawah_total + '" data-dec="1">0</span></div><p>lembar' + (st.olahraga_total ? ' dan berolahraga <b>' + st.olahraga_total + '</b> menit' : '') + '</p>' },
+    { c: 'wf', h: '<p>Levelmu sekarang</p><div class="wt">Level ' + lv.lv + '</div><p><b>' + esc(lv.nama) + '</b> &middot; ' + lv.xp + ' XP &middot; ' + nb + ' lencana</p>' },
+    { c: 'wg', h: '<div class="wmk">' + maskot(str, 120) + '</div><h2>Barakallahu fiik, ' + esc(namaDepan(S.user.nama)) + '</h2><div class="qt w"><i>&ldquo;' + esc(q[0]) + '&rdquo;</i><small>' + esc(q[1]) + '</small></div><button class="btn pri blk" onclick="tutupWrapped();bagikanKartu(\'bulan\')">' + ic('send', '') + ' Bagikan Kartu</button>' }
+  ];
+  WR.n = WR.sl.length; WR.i = 0;
+  var el = document.createElement('div'); el.className = 'wrp'; el.id = 'wrp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Rekap bulanan');
+  el.innerHTML = '<div class="wpb">' + WR.sl.map(function () { return '<span><i></i></span>'; }).join('') + '</div><button class="wx" aria-label="Tutup" onclick="tutupWrapped()">' + ic('x', '') + '</button><div class="wsl" id="wsl"></div><div class="wtap l" onclick="wrapGo(-1)"></div><div class="wtap r" onclick="wrapGo(1)"></div>';
+  document.body.appendChild(el); document.body.classList.add('nosc'); wrapShow(0);
+}
+function wrapShow(i) {
+  clearTimeout(WR.tm); WR.i = Math.max(0, Math.min(WR.n - 1, i)); var el = $('#wrp'); if (!el) return;
+  el.className = 'wrp ' + WR.sl[WR.i].c; var s = $('#wsl'); s.innerHTML = '<div class="wc">' + WR.sl[WR.i].h + '</div>'; cuRun(s);
+  var segs = el.querySelectorAll('.wpb span'), k; for (k = 0; k < segs.length; k++) segs[k].className = k < WR.i ? 'dn' : (k === WR.i ? 'ac' : '');
+  if (WR.i < WR.n - 1) WR.tm = setTimeout(function () { wrapShow(WR.i + 1); }, 5500);
+}
+function wrapGo(d) { if (d > 0 && WR.i >= WR.n - 1) return; wrapShow(WR.i + d); }
+function tutupWrapped() { clearTimeout(WR.tm); var e = $('#wrp'); if (e) e.remove(); document.body.classList.remove('nosc'); }
+document.addEventListener('keydown', function (e) { if (!$('#wrp')) return; if (e.key === 'Escape') tutupWrapped(); else if (e.key === 'ArrowRight') wrapGo(1); else if (e.key === 'ArrowLeft') wrapGo(-1); });
 
 (function boot() {
   var s = null; try { s = JSON.parse(lsGet('mut_sess')); } catch (e) { }

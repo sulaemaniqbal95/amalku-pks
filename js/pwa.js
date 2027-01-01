@@ -14,6 +14,6 @@
       '</p><button class="btn pri blk" style="margin-top:16px" onclick="closeModal()">Mengerti</button></div>');
   };
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js?v=202612310816').catch(function () { }); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js?v=202701010151').catch(function () { }); });
   }
 })();
