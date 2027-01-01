@@ -35,6 +35,7 @@ var ICON = {
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>', logout: '<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',
   moon: '<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>', alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pin: '<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   mosque: '<path d="M3 21h18M5 21v-7a7 7 0 0114 0v7M12 3v3"/><path d="M10 21v-4a2 2 0 014 0v4"/>', sunrise: '<path d="M12 4v3M5 11l2 2M19 11l-2 2M3 18h18"/><path d="M7 18a5 5 0 0110 0"/>',
   book: '<path d="M2 5c3-1.5 7-1.5 10 1 3-2.5 7-2.5 10-1v14c-3-1.5-7-1.5-10 1-3-2.5-7-2.5-10-1z"/><path d="M12 6v14"/>',
@@ -619,30 +620,97 @@ function hitungShalat(tgl) { // menit sejak 00.00 WIB; Subuh 20°, Isya 18° (Ke
 function jam2(mnt) { var h = Math.floor(mnt / 60) % 24, m = mnt % 60; return (h < 10 ? '0' : '') + h + '.' + (m < 10 ? '0' : '') + m; }
 function nowWIB() { var d = new Date(Date.now() + 7 * 3600000); return { s: fD(d), mnt: d.getUTCHours() * 60 + d.getUTCMinutes(), det: d.getUTCSeconds(), h: d.getUTCHours(), m: d.getUTCMinutes() }; }
 function shNext(n) { var t = hitungShalat(n.s), i; for (i = 0; i < 5; i++) if (t[i] > n.mnt) return { i: i, sisa: t[i] - n.mnt - (n.det ? 0 : 0), esok: false }; var b = hitungShalat(addD(n.s, 1)); return { i: 0, sisa: b[0] + 1440 - n.mnt, esok: true }; }
+/* ── Langit hidup: latar kotak atas mengikuti waktu (subuh, pagi, siang, sore, maghrib, malam) ── */
+var SKY_T = null;
+function _rgb(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+var SKY_K = [  /* [offset menit, atas, bawah, bintang, awan, warna awan, siluet(rgba)], offset: sr=terbit, zh=dzuhur, ma=maghrib */
+  ['sr', -100, '#0a0f24', '#17244a', 1, .25, '#9aa3c8', [6, 10, 24, .95]],
+  ['sr', -55, '#1b2a5c', '#6a5a8c', .9, .3, '#c9b5d6', [14, 18, 48, .95]],
+  ['sr', -15, '#4a5fa8', '#f4a372', .35, .5, '#ffd1b8', [40, 40, 80, .9]],
+  ['sr', 30, '#3f86d6', '#ffd9a0', 0, .7, '#ffffff', [40, 70, 110, .6]],
+  ['sr', 120, '#2b7fdb', '#8fd0f5', 0, .8, '#ffffff', [30, 80, 125, .5]],
+  ['zh', 0, '#1d6fd8', '#6ec1f2', 0, .85, '#ffffff', [25, 75, 120, .5]],
+  ['ma', -150, '#2f7fd9', '#9bd4f0', 0, .8, '#ffffff', [30, 75, 115, .55]],
+  ['ma', -50, '#4a86c9', '#ffcf85', 0, .7, '#ffe2bd', [70, 60, 80, .7]],
+  ['ma', 0, '#5a5fa8', '#ff8a4c', .05, .6, '#ffb98f', [40, 30, 60, .9]],
+  ['ma', 25, '#2a2f6e', '#9a5a8a', .6, .35, '#b89bc0', [18, 18, 44, .95]],
+  ['ma', 65, '#0f1535', '#24305e', 1, .2, '#8a93b8', [6, 10, 24, .95]]
+];
+function skyHitung(t) {  /* t: menit WIB sejak 00.00 -> peta variabel CSS */
+  var tt = hitungShalat(t === null ? nowWIB().s : nowWIB().s), zh = tt[1], ma = tt[3], sr = 2 * zh - ma, base = { sr: sr, zh: zh, ma: ma };
+  var ks = SKY_K.map(function (k) { return { t: base[k[0]] + k[1], a: _rgb(k[2]), b: _rgb(k[3]), st: k[4], cl: k[5], cc: _rgb(k[6]), sil: k[7] }; });
+  var i, m = t; if (m < ks[0].t) m += 1440;
+  var last = ks[ks.length - 1]; if (m > last.t + 0 && m < ks[0].t + 1440) { /* malam penuh sampai subuh berikutnya */ }
+  var A, B, f;
+  if (m >= last.t) { A = last; B = { t: ks[0].t + 1440, a: ks[0].a, b: ks[0].b, st: ks[0].st, cl: ks[0].cl, cc: ks[0].cc, sil: ks[0].sil }; }
+  else { for (i = 0; i < ks.length - 1; i++) if (m >= ks[i].t && m < ks[i + 1].t) break; A = ks[i]; B = ks[i + 1]; }
+  f = Math.max(0, Math.min(1, (m - A.t) / (B.t - A.t || 1)));
+  var L = function (x, y) { return x + (y - x) * f; }, LA = function (x, y) { return x.map(function (v, j) { return L(v, y[j]); }); }, C = function (a) { return 'rgb(' + Math.round(a[0]) + ',' + Math.round(a[1]) + ',' + Math.round(a[2]) + ')'; };
+  var sil = LA(A.sil, B.sil), out = { '--sk1': C(LA(A.a, B.a)), '--sk2': C(LA(A.b, B.b)), '--st': L(A.st, B.st).toFixed(2), '--cl': L(A.cl, B.cl).toFixed(2), '--cc': C(LA(A.cc, B.cc)), '--sil': 'rgba(' + Math.round(sil[0]) + ',' + Math.round(sil[1]) + ',' + Math.round(sil[2]) + ',' + sil[3].toFixed(2) + ')' };
+  var siang = t >= sr - 8 && t <= ma + 8, p = (t - sr) / (ma - sr), e = Math.sin(Math.PI * Math.max(0, Math.min(1, p))), w = Math.max(0, Math.min(1, 1 - e * 2.6));
+  out['--sv'] = siang ? Math.max(0, Math.min(1, Math.min(p + .03, 1.03 - p) * 14)).toFixed(2) : '0';
+  out['--sx'] = (10 + 80 * Math.max(0, Math.min(1, p))).toFixed(1); out['--sy'] = (84 - 66 * e).toFixed(1);
+  out['--su1'] = 'rgb(255,' + Math.round(248 - 98 * w) + ',' + Math.round(214 - 134 * w) + ')'; out['--su2'] = 'rgba(255,' + Math.round(200 - 60 * w) + ',' + Math.round(80 - 20 * w) + ',.55)';
+  var mm = t < sr ? t + 1440 : t, q = (mm - ma) / (sr + 1440 - ma); q = Math.max(0, Math.min(1, q));
+  out['--mv'] = siang ? '0' : '1'; out['--mx'] = (12 + 76 * q).toFixed(1); out['--my'] = (66 - 46 * Math.sin(Math.PI * q)).toFixed(1);
+  return out;
+}
+function skyPasang(force) {
+  var el = $('#hcard'); if (!el) return; var n = nowWIB(), t = SKY_T === null ? n.mnt : SKY_T;
+  if (!force && el._t === t) return; el._t = t;
+  var v = skyHitung(t), k; for (k in v) el.style.setProperty(k, v[k]);
+}
+function toggleHero(e) { if (e && e.target.closest && e.target.closest('.tgc,.tgl')) return; var c = $('#hcard'); if (c) c.classList.toggle('open'); }
+function heroTarget() {
+  if (!S.user || S.user.peran === 'Admin' || !S.home || !S.cfg) return '';
+  var t = S.home.tanggal, d = dariLog(S.home.hari_ini), tc = targetKlien(d, t);
+  if (!tc.total) return '';
+  var pc = Math.round(tc.n / tc.total * 100);
+  var chips = tc.ok ? '<span class="tgd">' + ic('check', '') + ' Alhamdulillah, target hari ini tuntas</span>' : tc.belum.slice(0, 4).map(function (x) { return '<button class="tgc" onclick="go(\'/isi\')">' + esc(x) + '</button>'; }).join('') + (tc.belum.length > 4 ? '<button class="tgc" onclick="go(\'/isi\')">+' + (tc.belum.length - 4) + '</button>' : '');
+  return '<div class="tgl"><div class="row sp sm"><b>Target hari ini</b><b>' + tc.n + '/' + tc.total + '</b></div><div class="tgb"><i style="width:' + pc + '%"></i></div><div class="tgr">' + chips + '</div></div>';
+}
 function heroHtml() {
   var n = nowWIB(), t = (S.home && S.home.tanggal) || n.s, hj = hijri(t);
-  return '<div class="hero-wrap"><div class="hcard"><div class="dts"><span>' + hariD(t) + ', ' + tglPanjang(t) + '</span><span>' + esc(hj || '') + '</span></div>' +
-    '<div class="clock" id="clk" aria-label="Jam sekarang"></div><div class="nxt" id="nxt"></div><div class="prayers" id="prow"></div>' +
-    '<div class="hnote">Jadwal shalat perkiraan untuk Tanah Datar, WIB</div></div></div>';
+  return '<div class="hero-wrap"><div class="hcard sky" id="hcard"><div class="skl" aria-hidden="true"><div class="stars a"></div><div class="stars b"></div><div class="moon"></div><div class="sun"></div>' +
+    '<i class="cld c1"></i><i class="cld c2"></i><i class="cld c3"></i>' +
+    '<svg class="msj" viewBox="0 -8 400 72" preserveAspectRatio="xMidYMax slice"><g><rect x="0" y="54" width="400" height="10"/><rect x="60" y="44" width="60" height="20"/><path d="M70 44a20 20 0 0 1 40 0z"/><rect x="140" y="46" width="120" height="18"/><path d="M150 46a50 42 0 0 1 100 0z"/><rect x="199" y="-6" width="2" height="8"/><circle cx="200" cy="-7" r="2.5"/><rect x="280" y="44" width="60" height="20"/><path d="M290 44a20 20 0 0 1 40 0z"/><rect x="30" y="12" width="8" height="52"/><path d="M28 12L34 -6L40 12z"/><rect x="362" y="12" width="8" height="52"/><path d="M360 12L366 -6L372 12z"/></g></svg></div>' +
+    '<div class="hsk"><div class="hdt"><span>' + hariD(t) + ', ' + tglPanjang(t) + '</span><span>' + esc(hj || '') + '</span></div>' +
+    '<div class="hmain" onclick="toggleHero(event)" role="button" tabindex="0" aria-label="Waktu shalat berikutnya, ketuk untuk semua waktu shalat"><div class="hbig"><small id="hnm">Menuju</small><b id="htm">--:--</b><span class="hcd" id="hcd">--:--:--</span></div><div class="hdiv"></div><div class="hnx" id="hnx"></div></div>' +
+    '<div class="hall"><div class="prayers" id="prow"></div></div>' +
+    '<div class="hloc" onclick="toggleHero(event)"><span>' + ic('pin', '') + ' Tanah Datar</span><span id="hnow"></span><span class="hmore">Semua waktu shalat ' + ic('chev', '') + '</span></div>' +
+    '<div id="htg">' + heroTarget() + '</div></div></div></div>';
 }
-var _shI = -9;
+var _shI = -9, _tgI = '';
+function cd2(s) { var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), d = s % 60; return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (d < 10 ? '0' : '') + d; }
 function tickHero(force) {
-  var c = $('#clk'); if (!c) return;
-  var n = nowWIB(), nx = shNext(n), tt = hitungShalat(n.s);
-  c.innerHTML = (n.h < 10 ? '0' : '') + n.h + '<i>:</i>' + (n.m < 10 ? '0' : '') + n.m;
-  var sisa = nx.sisa, jm = Math.floor(sisa / 60), mn = sisa % 60;
-  $('#nxt').innerHTML = (sisa <= 1 ? 'Waktu <b>' + SH_NAMA[nx.i] + '</b> hampir tiba' : '± ' + (jm ? jm + ' jam ' : '') + mn + ' menit lagi menuju waktu <b>' + SH_NAMA[nx.i] + '</b>');
+  var c = $('#hcard'); if (!c) return;
+  var n = nowWIB(), nx = shNext(n), tt = hitungShalat(n.s), tgt = nx.esok ? hitungShalat(addD(n.s, 1))[0] + 1440 : tt[nx.i];
+  var sisaDet = Math.max(0, tgt * 60 - (n.mnt * 60 + n.det)), jm = Math.floor(sisaDet / 3600), mn = Math.floor(sisaDet % 3600 / 60);
+  $('#hnm').textContent = 'Menuju ' + SH_NAMA[nx.i]; $('#htm').textContent = jam2(tgt % 1440).replace('.', ':'); $('#hcd').textContent = '-' + cd2(sisaDet);
+  $('#hnow').textContent = (n.h < 10 ? '0' : '') + n.h + '.' + (n.m < 10 ? '0' : '') + n.m + ' WIB';
   var mt = $('#miniS'); if (mt) mt.textContent = (jm ? jm + 'j ' : '') + mn + 'm ke ' + SH_NAMA[nx.i];
   var mask = 0; try { if (S.user && S.user.peran !== 'Admin' && S.home) mask = dariLog(S.home.hari_ini).shalat_mask || 0; } catch (e) { }
   var key = nx.i + '|' + mask + '|' + n.s;
   if (force || key !== _shI) {
     _shI = key;
+    var i2 = (nx.i + 1) % 5, i3 = (nx.i + 2) % 5, tm = function (i) { return jam2(i < nx.i ? hitungShalat(addD(n.s, 1))[i] : tt[i]).replace('.', ':'); };
+    $('#hnx').innerHTML = '<div><small>' + SH_NAMA[i2] + '</small><b>' + tm(i2) + '</b></div><div><small>' + SH_NAMA[i3] + '</small><b>' + tm(i3) + '</b></div>';
     $('#prow').innerHTML = SH_NAMA.map(function (nm, i) {
-      return '<div class="pry' + (i === nx.i ? ' nx' : '') + '"><span class="pi">' + ic(SH_IC[i]) + ((mask & (1 << i)) ? '<span class="ck" title="Sudah dicatat berjamaah">' + ic('check') + '</span>' : '') + '</span><span>' + nm + '</span><small>' + jam2(tt[i]) + '</small></div>';
+      return '<div class="pry' + (i === nx.i ? ' nx' : '') + '"><span class="pi">' + ic(SH_IC[i]) + ((mask & (1 << i)) ? '<span class="ck" title="Sudah dicatat berjamaah">' + ic('check') + '</span>' : '') + '</span><span>' + nm + '</span><small>' + jam2(tt[i]).replace('.', ':') + '</small></div>';
     }).join('');
   }
+  var tg = heroTarget(); if (tg !== _tgI || force) { _tgI = tg; var h = $('#htg'); if (h) h.innerHTML = tg; }
+  skyPasang(force);
 }
 setInterval(function () { try { tickHero(); } catch (e) { } }, 1000);
+(function () {
+  var cur = null;
+  function set(el, e) { var r = el.getBoundingClientRect(); if (!r.width) return; var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.setProperty('--ry', (x * 16).toFixed(1) + 'deg'); el.style.setProperty('--rx', (-y * 16).toFixed(1) + 'deg'); }
+  function reset(el) { if (!el) return; el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); }
+  document.addEventListener('pointermove', function (e) { var el = e.target.closest && e.target.closest('.mt'); if (cur && cur !== el) reset(cur); cur = el; if (el) set(el, e); }, { passive: true });
+  document.addEventListener('pointerup', function () { reset(cur); }, { passive: true });
+  document.addEventListener('pointercancel', function () { reset(cur); }, { passive: true });
+})();
 function menuGrid(a) {
   return '<div class="menu">' + a.map(function (m) {
     return '<button class="mt" onclick="' + m[3] + '"><span class="mi ' + m[2] + '">' + ic(m[1]) + '</span><span>' + m[0] + '</span>' + (m[4] ? '<i class="nb">' + m[4] + '</i>' : '') + '</button>';
@@ -1935,12 +2003,18 @@ function tantangan(s) {
   var T = [{ t: 'Capai target harian 5 hari pekan ini', c: pk.penuh, m: 5 }, { t: (pr ? 'Subuh tepat waktu' : 'Subuh di masjid') + ' 5 hari pekan ini', c: pk.subuh, m: 5 }, { t: 'Tilawah sesuai target 6 hari pekan ini', c: pk.tilawah, m: 6 }, { t: 'Tahajjud 3 malam pekan ini', c: pk.tahajjud, m: 3 }];
   return T[w % 4];
 }
+function pesanSemangat(s) {
+  if (s.streak >= 30) return 'Masya Allah, istiqomah sebulan lebih!';
+  if (s.streak >= 7) return 'Barakallahu fiik, terus istiqomah!';
+  if (s.streak >= 1) return 'Alhamdulillah, pertahankan semangatmu!';
+  return 'Yuk mulai catat amalan hari ini';
+}
 function smHtml() {
   var s = S.sm; if (!s) return '<div class="skc"><div class="sk t"></div><div class="sk l"></div></div>';
   var lv = lvHitung(s.xp), L = lencanaStatus(s), on = L.filter(function (x) { return x.on; }), off = L.filter(function (x) { return !x.on; }), tg = tantangan(s), pc = Math.min(100, Math.round(tg.c / tg.m * 100));
   off.sort(function (a, b) { return b.cur / b.max - a.cur / a.max; });
   var chips = on.slice(-4).concat(off.slice(0, Math.max(1, 5 - Math.min(4, on.length)))).slice(0, 5).map(function (x) { return '<span class="bch ' + (x.on ? 'on' : 'off') + '" title="' + esc(x.o.n) + '"><span class="bci">' + ic(x.o.ic, '') + '</span><small>' + esc(x.o.n) + '</small>' + (x.on ? '' : '<em>' + Math.min(x.max, Math.round(x.cur * 10) / 10) + '/' + x.max + '</em>') + '</span>'; }).join('');
-  return '<div class="smc spot"><div class="smh"><div class="mkw">' + maskot(s.streak, 88) + '</div><div class="grow"><div class="sm2">' + salamWaktu() + ', ' + esc(namaDepan(S.user.nama)) + '</div><div class="lvl"><b>Level ' + lv.lv + '</b> &middot; ' + esc(lv.nama) + '</div><div class="xpb"><i style="width:' + lv.pct + '%"></i></div><div class="xps">' + lv.xp + ' XP &middot; ' + lv.sisa + ' XP lagi ke Level ' + (lv.lv + 1) + '</div></div></div>' +
+  return '<div class="smc spot"><div class="smh"><div class="mkw">' + maskot(s.streak, 88) + '</div><div class="grow"><div class="sm2">' + salamWaktu() + ', ' + esc(namaDepan(S.user.nama)) + '</div><div class="lvl">' + pesanSemangat(s) + '</div></div></div>' +
     '<div class="smst"><span>' + ic('flame', '') + ' <b class="cu" data-to="' + s.streak + '">0</b> hari berturut-turut</span><span>Terbaik <b>' + s.terbaik + '</b></span></div>' +
     '<div class="chl' + (pc >= 100 ? ' done' : '') + '"><div class="row sp sm"><b>' + (pc >= 100 ? ic('check', '') + ' Tantangan pekan ini selesai!' : 'Tantangan Pekan Ini') + '</b><span>' + Math.min(tg.c, tg.m) + '/' + tg.m + '</span></div><div class="sm">' + esc(tg.t) + '</div><div class="bar"><i style="width:' + pc + '%"></i></div></div>' +
     '<div class="bdg" onclick="sheetLencana()" role="button" tabindex="0" aria-label="Lihat semua lencana">' + chips + '</div>' +
@@ -2028,7 +2102,6 @@ function pascaSimpan() {
     paintSemangat(d); if (!pr) return;
     var baru = st.filter(function (x) { return x.on && pr.indexOf(x.o.id) < 0; });
     if (baru.length) setTimeout(function () { toast('Lencana baru: ' + baru.map(function (x) { return x.o.n; }).join(', '), 'ok'); konfeti(160); }, 1400);
-    else if (plv && lv.lv > plv) setTimeout(function () { toast('Naik ke Level ' + lv.lv + ': ' + lv.nama, 'ok'); konfeti(130); }, 1400);
   }).catch(function () { });
 }
 
@@ -2050,7 +2123,7 @@ function gambarKartuRekap(o, cb) {
   x.fillStyle = '#fff'; x.font = '800 200px ' + FF; x.fillText(String(o.streak), W / 2, 1090); x.font = '700 42px ' + FF; x.fillText('hari berturut-turut', W / 2, 1150);
   var bx = 70, bw = 290, gap = 30, by = 1230, bh = 220;
   o.angka.forEach(function (a, i) { var px = bx + i * (bw + gap); x.fillStyle = 'rgba(255,255,255,.16)'; rrect(x, px, by, bw, bh, 36); x.fill(); x.fillStyle = '#fff'; x.font = '800 84px ' + FF; x.fillText(String(a[0]), px + bw / 2, by + 110); x.font = '600 29px ' + FF; x.globalAlpha = .9; wrapTxt(x, a[1], px + bw / 2, by + 160, bw - 30, 34); x.globalAlpha = 1; });
-  x.fillStyle = '#FFD58A'; rrect(x, W / 2 - 330, 1520, 660, 96, 48); x.fill(); x.fillStyle = '#7C2D12'; x.font = '800 40px ' + FF; x.fillText(o.lv + ' \u2022 ' + o.nb + ' lencana', W / 2, 1582);
+  x.fillStyle = '#FFD58A'; rrect(x, W / 2 - 260, 1520, 520, 96, 48); x.fill(); x.fillStyle = '#7C2D12'; x.font = '800 40px ' + FF; x.fillText(o.nb + ' lencana terkumpul', W / 2, 1582);
   x.fillStyle = '#fff'; x.font = 'italic 600 34px ' + FF; x.globalAlpha = .92; wrapTxt(x, '\u201CAmalan yang paling dicintai Allah adalah yang terus-menerus walaupun sedikit.\u201D \u2014 HR. Bukhari & Muslim', W / 2, 1690, 880, 44); x.globalAlpha = 1;
   x.font = '700 34px ' + FF; x.globalAlpha = .85; x.fillText(o.nama + ' \u2022 AmalKu PKS', W / 2, 1878); x.globalAlpha = 1;
   cv.toBlob(function (b) { cb(b); }, 'image/png');
@@ -2095,7 +2168,7 @@ function bukaWrapped(d, s) {
     { c: 'wc', h: '<p>Hari target harian tercapai</p><div class="wn"><span class="cu" data-to="' + st.target_penuh + '">0</span></div><p>' + (s && s.terbaik ? 'Streak terbaikmu <b>' + s.terbaik + '</b> hari berturut-turut' : 'Terus tambah, insya Allah') + '</p>' },
     { c: 'wd', h: '<p>Amalan terbaikmu</p><div class="wt">' + esc(top[0] ? top[0][0] : '-') + '</div><div class="wn"><span class="cu" data-to="' + (top[0] ? top[0][1] : 0) + '">0</span><small>%</small></div>' + (top[1] ? '<p>disusul ' + esc(top[1][0]) + ' <b>' + top[1][1] + '%</b></p>' : '') },
     { c: 'we', h: '<p>Bulan ini kamu membaca Al-Qur\'an</p><div class="wn"><span class="cu" data-to="' + st.tilawah_total + '" data-dec="1">0</span></div><p>lembar' + (st.olahraga_total ? ' dan berolahraga <b>' + st.olahraga_total + '</b> menit' : '') + '</p>' },
-    { c: 'wf', h: '<p>Levelmu sekarang</p><div class="wt">Level ' + lv.lv + '</div><p><b>' + esc(lv.nama) + '</b> &middot; ' + lv.xp + ' XP &middot; ' + nb + ' lencana</p>' },
+    { c: 'wf', h: '<p>Lencana yang kamu kumpulkan</p><div class="wt">' + nb + '</div><p>dari ' + (s ? lencanaStatus(s).length : 14) + ' lencana</p>' },
     { c: 'wg', h: '<div class="wmk">' + maskot(str, 120) + '</div><h2>Barakallahu fiik, ' + esc(namaDepan(S.user.nama)) + '</h2><div class="qt w"><i>&ldquo;' + esc(q[0]) + '&rdquo;</i><small>' + esc(q[1]) + '</small></div><button class="btn pri blk" onclick="tutupWrapped();bagikanKartu(\'bulan\')">' + ic('send', '') + ' Bagikan Kartu</button>' }
   ];
   WR.n = WR.sl.length; WR.i = 0;
