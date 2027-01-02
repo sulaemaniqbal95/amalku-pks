@@ -526,14 +526,14 @@ function keringanan(d, k) { return udzurOn(d) && udzEx(d).indexOf(k) >= 0; } // 
 function udzNama(j) { var x = UDZ_J.filter(function (a) { return a[0] === j; })[0]; return x ? x[1] : ''; }
 /* ── TARGET HARIAN (pengganti skor): amalan yang menjadi target diatur admin; amalan yang diberi udzur tidak dihitung ── */
 function targetKlien(d, tgl) {
-  var T = (S.cfg && S.cfg.target_amalan) || [], c = S.cfg || {}, n = 0, total = 0, belum = [];
-  function cek(k, ok, nama) { if (T.indexOf(k) < 0 || keringanan(d, k)) return; total++; if (ok) n++; else belum.push(nama); }
+  var T = (S.cfg && S.cfg.target_amalan) || [], c = S.cfg || {}, n = 0, total = 0, belum = [], belumK = [];
+  function cek(k, ok, nama) { if (T.indexOf(k) < 0 || keringanan(d, k)) return; total++; if (ok) n++; else { belum.push(nama); belumK.push(k); } }
   function nm(k) { var a = AMALAN.filter(function (x) { return x.k === k; })[0]; return a ? a.t : k; }
   cek('shalat_berjamaah', popc(d.shalat_mask) >= 5, nm('shalat_berjamaah')); cek('subuh_masjid', !!d.subuh_masjid, nm('subuh_masjid')); cek('tilawah', nz(d.tilawah) >= (c.target_tilawah || 1), 'Tilawah');
   cek('qiyamul_lail', !!d.qiyamul_lail, 'Tahajjud'); cek('shalat_dhuha', !!d.shalat_dhuha, 'Shalat dhuha'); cek('olahraga', nz(d.olahraga) >= (c.target_olahraga || 30), 'Olahraga');
   cek('matsurat', !!(d.matsurat_pagi && d.matsurat_petang), "Al-Ma'tsurat"); cek('puasa_sunnah', !!d.puasa_sunnah, 'Puasa sunnah'); cek('ziyadah', nz(d.ziyadah) >= (c.target_ziyadah || 1), "Ziyadah Al-Qur'an");
   if (liqoDay(tgl)) cek('hadir_liqo', !!d.hadir_liqo, 'Kehadiran Liqo');
-  return { n: n, total: total, ok: total > 0 && n === total, belum: belum, persen: total ? Math.round(n / total * 100) : 0 };
+  return { n: n, total: total, ok: total > 0 && n === total, belum: belum, belumK: belumK, persen: total ? Math.round(n / total * 100) : 0 };
 }
 function targetTeks(tc) { return tc.total ? tc.n + ' / ' + tc.total : '—'; }
 /* Pesan penyemangat setelah mengisi: tanpa angka perbandingan, bahasa islami yang memotivasi */
@@ -677,12 +677,22 @@ function heroKutipan() {
   var t = (S.home && S.home.tanggal) || nowWIB().s, a = t.split('-'), doy = Math.floor((Date.UTC(+a[0], +a[1] - 1, +a[2]) - Date.UTC(+a[0], 0, 0)) / 864e5), q = KUTIPAN_HARI[doy % KUTIPAN_HARI.length];
   return '<div class="hqt"><i>&ldquo;' + esc(q[0]) + '&rdquo;</i><small>' + esc(q[1]) + '</small></div>';
 }
+/* Amalan berbatas waktu: true bila jamnya sudah terlewat hari ini (Dhuha s.d. menjelang Dzuhur, Tahajjud s.d. Subuh, Subuh di masjid s.d. terbit) */
+function targetLewat(k, mnt, sh) {
+  if (k === 'shalat_dhuha') return mnt >= sh[1] - 10;
+  if (k === 'qiyamul_lail') return mnt >= sh[0];
+  if (k === 'subuh_masjid') return mnt >= 2 * sh[1] - sh[3];
+  return false;
+}
 function heroTarget() {
   if (!S.user || S.user.peran === 'Admin' || !S.home || !S.cfg) return '';
   var t = S.home.tanggal, d = dariLog(S.home.hari_ini), tc = targetKlien(d, t);
   if (!tc.total) return '';
   var pc = Math.round(tc.n / tc.total * 100);
-  var chips = tc.ok ? '<span class="tgd">' + ic('check', '') + ' Alhamdulillah, target hari ini tuntas</span>' : tc.belum.slice(0, 4).map(function (x) { return '<button class="tgc" onclick="go(\'/isi\')">' + esc(x) + '</button>'; }).join('') + (tc.belum.length > 4 ? '<button class="tgc" onclick="go(\'/isi\')">+' + (tc.belum.length - 4) + '</button>' : '');
+  var nw = nowWIB(), sh = (t === nw.s) ? hitungShalat(t) : null, items = tc.belum.map(function (x, i) { return { t: x, lewat: !!(sh && targetLewat(tc.belumK[i], nw.mnt, sh)) }; });
+  items.sort(function (a, b) { return (a.lewat ? 1 : 0) - (b.lewat ? 1 : 0); });
+  var akt = items.filter(function (x) { return !x.lewat; }), lwt = items.filter(function (x) { return x.lewat; }), chip = function (x) { return '<button class="tgc' + (x.lewat ? ' lw' : '') + '" onclick="go(\'/isi\')"' + (x.lewat ? ' title="Waktunya sudah lewat"' : '') + '>' + esc(x.t) + '</button>'; };
+  var chips = tc.ok ? '<span class="tgd">' + ic('check', '') + ' Alhamdulillah, target hari ini tuntas</span>' : akt.slice(0, 4).map(chip).join('') + (akt.length > 4 ? '<button class="tgc" onclick="go(\'/isi\')">+' + (akt.length - 4) + '</button>' : '') + lwt.map(chip).join('');
   return '<div class="tgl"><div class="row sp sm"><b>Target hari ini</b><b>' + tc.n + '/' + tc.total + '</b></div><div class="tgb"><i style="width:' + pc + '%"></i></div><div class="tgr">' + chips + '</div></div>';
 }
 function heroHtml() {
@@ -811,6 +821,7 @@ function viewIsi(arg) {
   var tLog = log ? Date.parse(String(log.diubah_pada || '').replace(' ', 'T') + '+07:00') : 0;
   var pakaiDraft = dr && dr.d && (!log || dr.t > (tLog || 0));
   S.draft = { tgl: tgl, d: dariLog(pakaiDraft ? dr.d : log), ada: !!log, diubah: log ? String(log.diubah_pada || '') : '' };
+  if (pakaiDraft && dr.d && dr.d.z0 !== undefined) S.draft.d.z0 = dr.d.z0;
   paintIsi();
 }
 /* Keterangan di atas form: bila hari ini sudah pernah disimpan, kader tahu isiannya masih boleh diubah (menimpa isian lama). */
@@ -855,10 +866,14 @@ function cardAmalan(a, d, tgl) {
       '<div class="quick">' + a.quick.map(function (q, i) { return '<button class="' + (v === q ? 'on' : '') + '" onclick="setK(\'' + k + '\',' + q + ')">' + a.ql[i] + '</button>'; }).join('') + '</div></div>';
   }
   if (a.ty === 'zy') {
-    var zs = nz(d.zsurat), zh = zHitung(d), legacy = !zs && zh.n > 0; done = zh.n > 0;
-    var opt = '<option value="0">Pilih surat…</option>' + SURAT.map(function (s, i) { return '<option value="' + (i + 1) + '"' + (zs === i + 1 ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(s[0]) + ' (' + s[1] + ' ayat)</option>'; }).join('');
+    var zs = nz(d.zsurat), zh = zHitung(d), legacy = !zs && zh.n > 0, z0 = zNol(d); done = zh.n > 0;
     var zinfo = zh.err ? '<span style="color:var(--rose);font-weight:700">' + esc(zh.err) + '</span>' : (zh.n > 0 && zs ? '<b>' + esc(ziTeks(d)) + '</b>' : (legacy ? 'Tercatat ' + zh.n + ' ayat (surat belum dicatat). Pilih surat agar jelas.' : 'Pilih surat, lalu isi nomor ayat yang baru dihafal.'));
-    return '<div class="am-card ' + (done ? 'done' : '') + '"><div class="row">' + ikon + judul + '</div><select class="inp" id="zs-surat" style="margin-top:10px;width:100%;height:44px" aria-label="Surat yang dihafal" onchange="setZSurat(this.value)">' + opt + '</select>' +
+    var pil = '<div class="zpil" role="group" aria-label="Hafalan baru hari ini"><button type="button" class="' + (z0 ? '' : 'on') + '" onclick="setZ0(0)">Ada hafalan baru</button><button type="button" class="' + (z0 ? 'on' : '') + '" onclick="setZ0(1)">Tidak ada</button></div>';
+    if (z0) return '<div class="am-card z0"><div class="row">' + ikon + judul + '</div>' + pil + '<div class="sm mut" style="margin-top:8px">Tercatat: tidak ada hafalan baru hari ini. Tidak apa-apa, tetap semangat menjaga muraja\u2019ah.</div></div>';
+    var pick;
+    if (zs) pick = '<div class="zsel"><span><b>' + zs + '. ' + esc(SURAT[zs - 1][0]) + '</b> <small class="mut">(' + SURAT[zs - 1][1] + ' ayat)</small></span><button type="button" class="zgn" onclick="setZSurat(0)">Ganti</button></div>';
+    else pick = '<div class="zsr">' + ic('search', '') + '<input class="inp" id="zs-cari" type="search" inputmode="search" autocomplete="off" placeholder="Cari surat: nama atau nomor" aria-label="Cari surat" value="' + esc(S.zq || '') + '" oninput="zCari(this.value)"></div><div class="zls" id="zs-list" role="listbox" aria-label="Daftar surat">' + zDaftar(S.zq || '') + '</div>';
+    return '<div class="am-card ' + (done ? 'done' : '') + '"><div class="row">' + ikon + judul + '</div>' + pil + '<div style="margin-top:10px">' + pick + '</div>' +
       '<div class="grid2" style="margin-top:8px"><div><div class="sm mut">Dari ayat</div><input class="inp" id="zs-dari" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="1" style="width:100%;height:44px;text-align:center;font-weight:800;font-size:18px" value="' + (nz(d.zdari) > 0 ? nz(d.zdari) : '') + '" aria-label="Dari ayat" oninput="setZAyat(\'zdari\',this)" onfocus="this.select()"' + (zs ? '' : ' disabled') + '></div>' +
       '<div><div class="sm mut">Sampai ayat <span class="mut">(boleh kosong)</span></div><input class="inp" id="zs-sampai" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="sama" style="width:100%;height:44px;text-align:center;font-weight:800;font-size:18px" value="' + (nz(d.zsampai) > 0 ? nz(d.zsampai) : '') + '" aria-label="Sampai ayat" oninput="setZAyat(\'zsampai\',this)" onfocus="this.select()"' + (zs ? '' : ' disabled') + '></div></div>' +
       '<div class="sm" id="zs-info" style="margin-top:8px">' + zinfo + '</div></div>';
@@ -905,9 +920,23 @@ function toggleUdzurA(k) { var d = S.draft.d, ex = udzEx(d).slice(), i = ex.inde
 function setUdzurCat(v) { S.draft.d.udzur_cat = String(v || '').slice(0, 40); simpanDraft(); }
 function toggleK(k) { S.draft.d[k] = S.draft.d[k] ? 0 : 1; refreshIsi(k); }
 function setK(k, v) { S.draft.d[k] = v; refreshIsi(k); }
+/* Ziyadah: pilihan "Tidak ada" + pencarian surat */
+function zNol(d) { if (d.z0 !== undefined) return !!d.z0 && !nz(d.zsurat); return !!(S.draft && S.draft.ada) && !nz(d.ziyadah) && !nz(d.zsurat); }
+function setZ0(on) { var d = S.draft.d; d.z0 = on ? 1 : 0; if (on) { d.zsurat = 0; d.zdari = 0; d.zsampai = 0; d.ziyadah = 0; S.zq = ''; } refreshIsi('ziyadah'); }
+function zNorm(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^al|^an|^as|^ar|^ad|^az|^ash|^at|^adh|^ath/, ''); }
+function zNorm2(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function zDaftar(q) {
+  var raw = String(q || '').trim(), nq = zNorm2(raw), nb = zNorm(raw), out = [];
+  SURAT.forEach(function (s, i) {
+    var n = i + 1, a = zNorm2(s[0]), b = zNorm(s[0]);
+    if (!raw || String(n) === raw || (nq && (a.indexOf(nq) >= 0 || (nb && b.indexOf(nb) >= 0)))) out.push('<button type="button" class="zit" role="option" onclick="setZSurat(' + n + ')"><span class="zn">' + n + '</span><span class="zm">' + esc(s[0]) + '</span><small>' + s[1] + ' ayat</small></button>');
+  });
+  return out.length ? out.join('') : '<div class="zko">Surat tidak ditemukan. Coba ketik sebagian namanya, misalnya "baqarah", atau nomornya.</div>';
+}
+function zCari(v) { S.zq = v; var l = $('#zs-list'); if (l) { l.innerHTML = zDaftar(v); l.scrollTop = 0; } }
 function setZSurat(v) {
   var d = S.draft.d, zs = Math.round(nz(v)); d.zsurat = zs;
-  if (!zs) { d.zdari = 0; d.zsampai = 0; d.ziyadah = 0; } else { var mx = SURAT[zs - 1][1]; if (nz(d.zdari) > mx) d.zdari = mx; if (nz(d.zsampai) > mx) d.zsampai = mx; d.ziyadah = zHitung(d).n; }
+  if (!zs) { d.zdari = 0; d.zsampai = 0; d.ziyadah = 0; d.z0 = 0; } else { d.z0 = 0; S.zq = ''; var mx = SURAT[zs - 1][1]; if (nz(d.zdari) > mx) d.zdari = mx; if (nz(d.zsampai) > mx) d.zsampai = mx; d.ziyadah = zHitung(d).n; }
   refreshIsi('ziyadah'); if (zs) { var el = $('#zs-dari'); if (el && !nz(d.zdari)) el.focus(); }
 }
 function setZAyat(f, el) {
@@ -935,8 +964,8 @@ function setText(v) { S.draft.d.materi_kkap = v; $('#kkapn').textContent = v.len
 function simpanIsi() {
   var D = S.draft, d = JSON.parse(JSON.stringify(D.d)), tgl = D.tgl, tc = targetKlien(d, tgl), now = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 19).replace('T', ' '); /* waktu WIB, sama dengan format server */
   var zh = zHitung(d); if (zh.err) { toast('Ziyadah: ' + zh.err, 'err'); return; }
-  if (nz(d.zsurat) && !(nz(d.zdari) > 0)) { toast('Ziyadah: isi nomor ayat, atau pilih "Pilih surat…" bila tidak ada hafalan baru.', 'err'); return; }
-  d.ziyadah = zh.n;
+  if (nz(d.zsurat) && !(nz(d.zdari) > 0)) { toast('Ziyadah: isi nomor ayat, atau pilih "Tidak ada" bila tidak ada hafalan baru.', 'err'); return; }
+  d.ziyadah = zh.n; delete d.z0;
   d.shalat_berjamaah = popc(d.shalat_mask);
   var rec = Object.assign({ tanggal: tgl, skor_harian: tc.persen, diubah_pada: now }, d);
   if (tgl === S.home.tanggal) S.home.hari_ini = rec; else S.home.kemarin = rec;
@@ -1790,14 +1819,30 @@ function viewCetak() {
   var t = today(); S.cp.from = S.cp.from || t.slice(0, 8) + '01'; S.cp.to = S.cp.to || t;
   paintCetak(); prevCetak();
 }
-function cpSet(k, v) { S.cp[k] = v; if (k === 'ringkas' && v) S.cp.detail = 0; if (k === 'detail' && v) S.cp.ringkas = 0; paintCetak(); if (k === 'cakupan' || k === 'periode' || k === 'from' || k === 'to') prevCetak(); }
+function cpSet(k, v) { if (k === 'periode') { cpMode(v); return; } S.cp[k] = v; if (k === 'ringkas' && v) S.cp.detail = 0; if (k === 'detail' && v) S.cp.ringkas = 0; paintCetak(); if (k === 'cakupan' || k === 'periode' || k === 'from' || k === 'to') prevCetak(); }
+/* Unduh rekap per tahun & bulan pilihan */
+function cpTahun() { var t = +today().slice(0, 4), d = S.home && S.home.daftar ? +String(S.home.daftar).slice(0, 4) : t - 2, a = []; for (var y = t; y >= Math.min(d, t) && y >= t - 5; y--) a.push(y); return a; }
+function cpHitung() { var c = S.cp, y = +c.tahun, m = +c.bulan, t = today(), akhir = new Date(Date.UTC(y, m, 0)).getUTCDate(), mm = (m < 10 ? '0' : '') + m; c.periode = 'custom'; c.from = y + '-' + mm + '-01'; var to = y + '-' + mm + '-' + (akhir < 10 ? '0' : '') + akhir; c.to = to > t ? t : to; }
+function cpMode(pm) {
+  var c = S.cp, t = today(); c.pm = pm;
+  if (pm === 'pilih') { c.tahun = c.tahun || +t.slice(0, 4); c.bulan = c.bulan || +t.slice(5, 7); cpHitung(); }
+  else if (pm === 'custom') { c.periode = 'custom'; c.from = c.from || t.slice(0, 8) + '01'; c.to = c.to || t; }
+  else c.periode = pm;
+  paintCetak(); prevCetak();
+}
+function cpBulan(k, v) {
+  var c = S.cp, t = today(); c[k] = +v;
+  if (+c.tahun === +t.slice(0, 4) && +c.bulan > +t.slice(5, 7)) c.bulan = +t.slice(5, 7);
+  cpHitung(); paintCetak(); prevCetak();
+}
 function paintCetak() {
-  var c = S.cp, ops = cetakOpsi(), t = today();
+  var c = S.cp, ops = cetakOpsi(), t = today(), pm = c.pm || c.periode;
   var chk = function (k, ico, lbl) { return '<label class="row" style="padding:12px;border-radius:12px;background:var(--card2);cursor:pointer"><span style="color:var(--em)">' + ic(ico) + '</span><span class="grow b">' + lbl + '</span><input type="checkbox" ' + (c[k] ? 'checked' : '') + ' onchange="cpSet(\'' + k + '\',this.checked?1:0)" style="width:22px;height:22px;accent-color:var(--or)"></label>'; };
   var html = '<div class="stack"><button class="btn sm" style="align-self:flex-start" onclick="go(\'/' + (S.cetakDari || 'riwayat') + '\')">' + ic('back') + ' Kembali</button><div class="card hl"><div class="row"><span class="ico or" style="background:var(--pr);color:#fff">' + ic('file') + '</span><div><h1 class="h2">Konfigurasi Laporan PDF</h1><p class="sm mut">Dokumen resmi terverifikasi ' + esc((S.cfg && S.cfg.nama_org) || '') + '</p></div></div></div>' +
     '<div class="card"><div class="row sp"><b>' + ic('users', '') + ' Cakupan Laporan</b><span class="sm mut">Pilih Entitas</span></div><div class="seg or" style="margin-top:10px">' + ops.map(function (o) { return '<button class="' + (c.cakupan === o[0] ? 'on' : '') + '" onclick="cpSet(\'cakupan\',\'' + o[0] + '\')">' + o[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="row sp" style="margin-top:16px"><b>' + ic('cal', '') + ' Periode Rekapitulasi</b><span class="sm b" style="color:var(--em)">' + BLN[+t.slice(5, 7) - 1].slice(0, 3) + ' ' + t.slice(0, 4) + '</span></div><div class="chips" style="margin-top:8px">' + [['pekan', 'Pekan Ini'], ['bulan', 'Bulan Ini (' + BLN[+t.slice(5, 7) - 1].slice(0, 3) + ' ' + t.slice(0, 4) + ')'], ['custom', 'Rentang Kustom']].map(function (p) { return '<button class="chip or ' + (c.periode === p[0] ? 'on' : '') + '" onclick="cpSet(\'periode\',\'' + p[0] + '\')">' + p[1] + '</button>'; }).join('') + '</div>' +
-    (c.periode === 'custom' ? '<div class="grid2" style="margin-top:8px"><input class="inp" type="date" value="' + c.from + '" max="' + t + '" onchange="cpSet(\'from\',this.value)" aria-label="Dari tanggal"><input class="inp" type="date" value="' + c.to + '" max="' + t + '" onchange="cpSet(\'to\',this.value)" aria-label="Sampai tanggal"></div>' : '') +
+    '<div class="row sp" style="margin-top:16px"><b>' + ic('cal', '') + ' Periode Rekapitulasi</b><span class="sm b" style="color:var(--em)">' + (pm === 'pilih' ? BLN[c.bulan - 1].slice(0, 3) + ' ' + c.tahun : BLN[+t.slice(5, 7) - 1].slice(0, 3) + ' ' + t.slice(0, 4)) + '</span></div><div class="chips" style="margin-top:8px">' + [['pekan', 'Pekan Ini'], ['bulan', 'Bulan Ini (' + BLN[+t.slice(5, 7) - 1].slice(0, 3) + ' ' + t.slice(0, 4) + ')'], ['pilih', 'Pilih Bulan'], ['custom', 'Rentang Kustom']].map(function (p) { return '<button class="chip or ' + (pm === p[0] ? 'on' : '') + '" onclick="cpMode(\'' + p[0] + '\')">' + p[1] + '</button>'; }).join('') + '</div>' +
+    (pm === 'pilih' ? '<div class="grid2" style="margin-top:8px"><div><label class="sm mut" for="cp-thn">Tahun</label><select class="inp" id="cp-thn" style="width:100%;height:44px" onchange="cpBulan(\'tahun\',this.value)">' + cpTahun().map(function (y) { return '<option value="' + y + '"' + (+c.tahun === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></div><div><label class="sm mut" for="cp-bln">Bulan</label><select class="inp" id="cp-bln" style="width:100%;height:44px" onchange="cpBulan(\'bulan\',this.value)">' + BLN.map(function (n, i) { var mx = (+c.tahun === +t.slice(0, 4) && i + 1 > +t.slice(5, 7)); return mx ? '' : '<option value="' + (i + 1) + '"' + (+c.bulan === i + 1 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div></div>' : '') +
+    (pm === 'custom' ? '<div class="grid2" style="margin-top:8px"><input class="inp" type="date" value="' + c.from + '" max="' + t + '" onchange="cpSet(\'from\',this.value)" aria-label="Dari tanggal"><input class="inp" type="date" value="' + c.to + '" max="' + t + '" onchange="cpSet(\'to\',this.value)" aria-label="Sampai tanggal"></div>' : '') +
     '<div class="sm mut b" style="margin:16px 0 8px;text-transform:uppercase;letter-spacing:.04em">Komponen Ekstra</div><div class="stack">' + chk('detail', 'file', 'Laporan Detail (status tercapai / belum tiap amalan + tabel harian)') + (c.detail && c.cakupan === 'binaan' ? chk('detail_kader', 'users', 'Sertakan lembar detail tiap kader (maks. 40 kader)') : '') + chk('kkap', 'book', 'Sertakan Catatan Materi KKAP') + chk('grafik', 'trend', 'Grafik tren (format lama)') + chk('ringkas', 'file', 'Format Ringkas Lama (1 Lembar)') + '</div></div>' +
     (c.detail ? '<div class="card" style="background:var(--em-s)"><b class="sm">Isi Laporan Detail</b><ul class="sm" style="margin:6px 0 0 18px;line-height:1.6"><li>Status tiap amalan: <b>Tercapai</b> atau <b>Belum tercapai</b>, beserta jumlah hari</li><li>' + (c.cakupan === 'saya' ? 'Tabel harian (Ya / Belum / Udzur) dan rekap per pekan' : 'Matriks kader × amalan berwarna dan daftar kader yang perlu didampingi') + '</li><li>Status Tercapai bila ≥ ' + ((S.cfg && S.cfg.ambang_target) || 80) + '% hari memenuhi target (diatur admin)</li></ul></div>' : '') +
     '<h2 class="h2">' + ic('eye', '') + ' Pratinjau Dokumen</h2><div id="cprev"><div class="sk" style="height:200px"></div></div>' +

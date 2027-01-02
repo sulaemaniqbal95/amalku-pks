@@ -495,3 +495,30 @@ body.nosc{overflow:hidden}
 .hqt{text-align:center;padding:2px 6px 0}.hqt i{display:block;font-size:12.5px;line-height:17px}.hqt small{display:block;margin-top:3px;font-size:11px;color:var(--gd);font-weight:700}
 @media(max-width:360px){.qch{gap:3px}.qb{width:15px}.qb i{width:13px}.qbk svg{width:38px;height:46px}.qtx b{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.qb i{animation:none}}
+.tgc.lw{text-decoration:line-through;text-decoration-thickness:2px;opacity:.6;background:rgba(255,255,255,.05);box-shadow:none}
+/* Ziyadah: pilihan Tidak ada + pencarian surat */
+.zpil{display:flex;gap:6px;margin-top:10px;background:var(--card2);padding:4px;border-radius:14px}
+.zpil button{flex:1;height:38px;border-radius:11px;font-weight:800;font-size:13px;color:var(--mut,#6b7280);background:transparent;transition:transform .15s,background .2s,color .2s,box-shadow .2s}
+.zpil button.on{background:linear-gradient(180deg,#FB923C,#EA580C);color:#fff;box-shadow:0 3px 0 #9A3412,0 6px 12px rgba(234,88,12,.28)}
+.zpil button:active{transform:translateY(2px);box-shadow:0 1px 0 #9A3412}
+.am-card.z0{opacity:.85}
+.zsr{position:relative;display:flex;align-items:center}.zsr svg{position:absolute;left:12px;width:18px;height:18px;color:var(--mut,#6b7280);pointer-events:none}
+.zsr .inp{width:100%;height:44px;padding-left:38px}
+.zls{margin-top:8px;max-height:212px;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);-webkit-overflow-scrolling:touch}
+.zit{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;text-align:left;border-bottom:1px solid var(--line);background:transparent;font-size:14px}
+.zit:last-child{border-bottom:0}.zit:active,.zit:hover{background:rgba(234,88,12,.08)}
+.zn{flex:0 0 28px;height:28px;border-radius:9px;background:rgba(234,88,12,.12);color:#C2410C;font-weight:800;font-size:12px;display:grid;place-items:center}
+.zm{flex:1;font-weight:700}.zit small{color:var(--mut,#6b7280);font-size:12px}
+.zko{padding:14px;text-align:center;font-size:13px;color:var(--mut,#6b7280)}
+.zsel{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:14px;background:rgba(234,88,12,.10);border:1px solid rgba(234,88,12,.35)}
+.zgn{padding:6px 12px;border-radius:999px;font-weight:800;font-size:12px;color:#C2410C;border:1px solid rgba(234,88,12,.5);background:transparent}
+/* ===== Ikon 3D v5: semua ikon menu, daftar, header, dan menu bawah ===== */
+.mt .mi svg.i,.ico svg.i{--ex:color-mix(in srgb,currentColor 55%,#000);stroke-width:2.2;filter:drop-shadow(0 1px 0 var(--ex)) drop-shadow(0 2px 0 var(--ex)) drop-shadow(0 4px 2px rgba(0,0,0,.22))}
+.ico{--i3:color-mix(in srgb,currentColor 38%,#fff);background-image:linear-gradient(150deg,rgba(255,255,255,.75),rgba(255,255,255,0) 60%);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(0,0,0,.06),0 4px 0 var(--i3),0 8px 10px rgba(0,0,0,.10);margin-bottom:4px;transition:transform .12s,box-shadow .12s}
+.cta .ico{--i3:rgba(0,0,0,.25);background-image:linear-gradient(150deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%)}
+.lnk:active .ico,.hm:active .ico{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 1px 0 var(--i3)}
+.top .ib svg.i{stroke-width:2.2;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3)) drop-shadow(0 2px 0 rgba(0,0,0,.22)) drop-shadow(0 4px 2px rgba(0,0,0,.25))}
+.bnav button svg.i{stroke-width:2.2;filter:drop-shadow(0 1px 0 rgba(0,0,0,.4)) drop-shadow(0 2px 0 rgba(0,0,0,.3)) drop-shadow(0 4px 2px rgba(0,0,0,.28))}
+.bnav button.on svg.i{filter:drop-shadow(0 1px 0 #B45309) drop-shadow(0 2px 0 #92400E) drop-shadow(0 6px 3px rgba(0,0,0,.35))}
+[data-theme="dark"] .ico{background-image:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,0) 60%);--i3:rgba(0,0,0,.5);box-shadow:inset 0 2px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.2),0 4px 0 var(--i3),0 8px 10px rgba(0,0,0,.3)}
+@media(prefers-reduced-motion:reduce){.ico{transition:none}}

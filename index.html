@@ -21,7 +21,7 @@
     // Terapkan tema tersimpan sebelum render agar tidak berkedip
     try { var t = localStorage.getItem('mut_theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
   </script>
-  <link rel="stylesheet" href="./css/style.css?v=202701011051">
+  <link rel="stylesheet" href="./css/style.css?v=202701020325">
 </head>
 <body>
   <!-- Akar aplikasi: seluruh halaman dirender oleh JavaScript (SPA, satu URL) -->
@@ -44,8 +44,8 @@
       var t = setInterval(function () { var e = document.getElementById('spm'); if (!e) { clearInterval(t); return; } i = (i + 1) % m.length; e.style.opacity = 0; setTimeout(function () { e.textContent = m[i]; e.style.opacity = 1; }, 180); }, 2200);
     })();
   </script>
-  <script src="./js/config.js?v=202701011051"></script>
-  <script src="./js/app.js?v=202701011051"></script>
-  <script src="./js/pwa.js?v=202701011051"></script>
+  <script src="./js/config.js?v=202701020325"></script>
+  <script src="./js/app.js?v=202701020325"></script>
+  <script src="./js/pwa.js?v=202701020325"></script>
 </body>
 </html>
